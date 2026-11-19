@@ -1,0 +1,26 @@
+# 星垠 · 云端容器镜像（Debian bookworm 基础）
+# 构建上下文 = 仓库根目录：podman build -f deploy/Containerfile -t localhost/aliendia:latest .
+FROM docker.io/library/node:22-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      chromium chromium-sandbox \
+      fonts-noto-cjk fonts-noto-color-emoji \
+      xvfb fluxbox x11vnc novnc websockify \
+      ca-certificates git curl tini tzdata \
+    && ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY . /app
+RUN mkdir -p /app/data /app/chrome-profile /app/发布工程 /tmp/.X11-unix \
+    && chmod 1777 /tmp/.X11-unix \
+    && chown -R node:node /app
+
+# 非 root 运行；HOME 指向可写目录（node:22-slim 默认 HOME=/home/node，无写权限问题，但统一到 /app）
+USER node
+ENV HOME=/app DISPLAY=:99
+EXPOSE 8787 6080
+
+ENTRYPOINT ["/usr/bin/tini", "--", "/app/deploy/entrypoint.sh"]
+CMD ["node", "src/hub.mjs", "daemon"]

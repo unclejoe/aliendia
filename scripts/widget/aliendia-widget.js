@@ -1,20 +1,20 @@
-// 麦田 · iPhone 小组件（Scriptable）
+// 星垠 · iPhone 小组件（Scriptable）
 // 用法：App Store 装 Scriptable → 新建脚本 → 粘贴本文件 → 桌面 / 锁屏添加 Scriptable 小组件，脚本选它。
-// 支持：桌面小号 / 中号 / 大号，锁屏长条 / 圆形 / 单行。点小组件打开麦田。
-// 麦田地址和小组件口令（config.web.widgetToken）：从麦田的 /widget 页面复制的版本已经填好。
+// 支持：桌面小号 / 中号 / 大号，锁屏长条 / 圆形 / 单行。点小组件打开星垠。
+// 星垠地址和小组件口令（config.web.widgetToken）：从星垠的 /widget 页面复制的版本已经填好。
 // 头像取 config.web.avatar，署名取 config.web.owner；封面是最新一期的。
-const MAITIAN = '__MAITIAN_URL__';
+const ALIENDIA = '__ALIENDIA_URL__';
 const TOKEN = '__WIDGET_TOKEN__';
 
 const C = {
-  bg1: Color.dynamic(new Color('#f7f0e1'), new Color('#24211b')),
-  bg2: Color.dynamic(new Color('#e2eadb'), new Color('#1b211c')),
+  bg1: Color.dynamic(new Color('#f3f1fa'), new Color('#241d38')),
+  bg2: Color.dynamic(new Color('#e7e4f2'), new Color('#181326')),
   card: Color.dynamic(new Color('#ffffff', 0.72), new Color('#ffffff', 0.08)),
-  ink: Color.dynamic(new Color('#1c1a16'), new Color('#f2eee6')),
-  dim: Color.dynamic(new Color('#7a7160'), new Color('#a39b8b')),
+  ink: Color.dynamic(new Color('#1c1a26'), new Color('#f1eef8')),
+  dim: Color.dynamic(new Color('#6f6890'), new Color('#a89fc4')),
   up: Color.dynamic(new Color('#2e8b3d'), new Color('#7ee0a0')),
   down: Color.dynamic(new Color('#c0392b'), new Color('#ff8a80')),
-  gold: Color.dynamic(new Color('#c98b0b'), new Color('#F2B21B')),
+  gold: Color.dynamic(new Color('#6d28d9'), new Color('#c084fc')),
   white: Color.white(), white70: new Color('#ffffff', 0.78), upW: new Color('#b6f5c5'),
 };
 const fmt = n => (n == null ? '–' : Number(n).toLocaleString('en-US'));
@@ -26,8 +26,8 @@ const fam = config.widgetFamily || 'medium';
 const LOCK = fam.startsWith('accessory');
 
 // ───── 取数据和图片（失败时用上一次的缓存） ─────
-const fm = FileManager.local(), dir = fm.cacheDirectory(), cache = n => fm.joinPath(dir, `maitian-${n}`);
-const api = (p) => `${MAITIAN}${p}${p.includes('?') ? '&' : '?'}t=${encodeURIComponent(TOKEN)}`;
+const fm = FileManager.local(), dir = fm.cacheDirectory(), cache = n => fm.joinPath(dir, `aliendia-${n}`);
+const api = (p) => `${ALIENDIA}${p}${p.includes('?') ? '&' : '?'}t=${encodeURIComponent(TOKEN)}`;
 // 小组件每次刷新只有约 30 秒：数据、头像、封面同时请求，每个最多等 8 秒；拉不到就用上次的缓存
 const T = 8;
 async function getData() {
@@ -52,11 +52,11 @@ const [{ d: data, stale }, AVATAR_IMG, COVER_IMG] = await Promise.all([
   LOCK || fam === 'small' ? null : img('4x3', 480),
 ]);
 
-// ───── 麦苗（像素画），没有头像时用它 ─────
-function maimiao(px = 6) {
-  const P = { B: '#F2B21B', D: '#C98B0B', L: '#5DBB46', S: '#3E8E2F', K: '#2A2622' };
-  const rows = ['....L..LL...', '..LLL.LLLL..', '.LLL..L.LL..', '.....SS.....', '...BBBBBB...', '..BBBBBBBB..', '.BBKBBBBKBB.', '.BBKBBBBKBB.', '.BBBBBBBBBB.', '.BBBBBBBBBB.', '..DDDDDDDD..', '...D....D...', '...D....D...'];
-  const ctx = new DrawContext(); ctx.size = new Size(12 * px, 13 * px); ctx.opaque = false; ctx.respectScreenScale = true;
+// ───── 像素外星人（星垠 logo 同款渐变：黄 → 橙 → 粉 → 品红 → 紫），没有头像时用它 ─────
+function alien(px = 6) {
+  const P = { Y: '#F9EE64', O: '#F7BC72', P: '#F48A8A', M: '#F06EC0', V: '#A855F7', D: '#7C3AED' };
+  const rows = ['..Y.....Y..', '...O...O...', '..OOOOOOO..', '.PP.PPP.PP.', 'MMMMMMMMMMM', 'M.MMMMMMM.M', 'V.V.....V.V', '...DD.DD...'];
+  const ctx = new DrawContext(); ctx.size = new Size(11 * px, 8 * px); ctx.opaque = false; ctx.respectScreenScale = true;
   rows.forEach((r, y) => [...r].forEach((c, x) => { if (P[c]) { ctx.setFillColor(new Color(P[c])); ctx.fillRect(new Rect(x * px, y * px, px, px)); } }));
   return ctx.getImage();
 }
@@ -81,7 +81,7 @@ function text(st, s, size, color = C.ink, weight = 'bold') {
 }
 const deltaColor = (n, onDark) => (n > 0 ? (onDark ? C.upW : C.up) : n < 0 ? C.down : onDark ? C.white70 : C.dim);
 function avatarImg(st, size, ring) {
-  const a = st.addImage(AVATAR || maimiao(6)); a.imageSize = new Size(size, size);
+  const a = st.addImage(AVATAR || alien(6)); a.imageSize = new Size(size, size);
   if (AVATAR) { a.cornerRadius = size / 2; if (ring) { a.borderWidth = 2; a.borderColor = ring; } }
   return a;
 }
@@ -89,8 +89,8 @@ function header(w, onDark) {
   const h = w.addStack(); h.centerAlignContent();
   avatarImg(h, 22, onDark ? C.white : new Color('#ffffff'));
   h.addSpacer(6);
-  text(h, data.owner || data.name || '麦田', 13, onDark ? C.white : C.ink);
-  if (data.owner) { h.addSpacer(4); text(h, '· ' + (data.name || '麦田'), 11, onDark ? C.white70 : C.dim, 'medium'); }
+  text(h, data.owner || data.name || '星垠', 13, onDark ? C.white : C.ink);
+  if (data.owner) { h.addSpacer(4); text(h, '· ' + (data.name || '星垠'), 11, onDark ? C.white70 : C.dim, 'medium'); }
   h.addSpacer();
   const t = new Date(data.now); text(h, (stale ? '⚠︎ ' : '') + `${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`, 11, stale ? C.down : onDark ? C.white70 : C.dim, 'medium');
 }
@@ -134,31 +134,31 @@ const bgGradient = () => { const g = new LinearGradient(); g.colors = [C.bg1, C.
 
 // ───── 组装 ─────
 const w = new ListWidget();
-w.url = MAITIAN;
+w.url = ALIENDIA;
 w.refreshAfterDate = new Date(Date.now() + 20 * 60e3);
 const AVATAR = data && data.avatar ? AVATAR_IMG : null;
 const COVER = data && data.latest ? COVER_IMG : null;
 
 if (!data) {
   w.backgroundGradient = bgGradient();
-  text(w, '🌾 连不上麦田', 14); w.addSpacer(4); text(w, '检查麦田地址和小组件口令', 11, C.dim, 'medium');
+  text(w, '👽 连不上星垠', 14); w.addSpacer(4); text(w, '检查星垠地址和小组件口令', 11, C.dim, 'medium');
 } else if (fam === 'accessoryInline') {
   // 锁屏单行（时间上方）：系统只取一行文字和一个图标
-  w.addText(`🌾 ${fmt(data.fans.total)} · 今日 ${sign(data.fans.today)}`);
+  w.addText(`👽 ${fmt(data.fans.total)} · 今日 ${sign(data.fans.today)}`);
 } else if (fam === 'accessoryCircular') {
   // 圆形：今日涨粉 + 进度环（今天 / 近 7 天日均，满一圈 = 比平时涨得多）
   w.addAccessoryWidgetBackground = true;
   const avg = Math.max(1, (data.fans.week || 0) / 7), k = Math.max(0, Math.min(1, (data.fans.today || 0) / avg));
   w.backgroundImage = ring(k);
   const s = w.addStack(); s.layoutVertically(); s.centerAlignContent();
-  const ic = s.addStack(); ic.addSpacer(); const im = ic.addImage(sym('leaf.fill', 10)); im.imageSize = new Size(10, 10); ic.addSpacer();
+  const ic = s.addStack(); ic.addSpacer(); const im = ic.addImage(sym('ant.fill', 10)); im.imageSize = new Size(10, 10); ic.addSpacer();
   const b = s.addText(signShort(data.fans.today)); b.font = Font.heavyRoundedSystemFont(16); b.minimumScaleFactor = 0.5; b.centerAlignText();
   const a = s.addText('今日'); a.font = Font.mediumRoundedSystemFont(9); a.textOpacity = 0.75; a.centerAlignText();
 } else if (fam === 'accessoryRectangular') {
   // 长条：粉丝（大）+ 今日；最新一期；站点 7 天
   w.addAccessoryWidgetBackground = true; w.setPadding(4, 8, 4, 8);
   const l1 = w.addStack(); l1.centerAlignContent();
-  const ic = l1.addImage(sym('leaf.fill', 13)); ic.imageSize = new Size(13, 13); l1.addSpacer(4);
+  const ic = l1.addImage(sym('ant.fill', 13)); ic.imageSize = new Size(13, 13); l1.addSpacer(4);
   const n = l1.addText(fmt(data.fans.total)); n.font = Font.heavyRoundedSystemFont(17); n.minimumScaleFactor = 0.7; n.lineLimit = 1;
   l1.addSpacer();
   const d = l1.addText(sign(data.fans.today)); d.font = Font.boldRoundedSystemFont(13); d.lineLimit = 1;
@@ -176,7 +176,7 @@ if (!data) {
 } else if (fam === 'small') {
   w.backgroundGradient = bgGradient(); w.setPadding(13, 14, 13, 14);
   const h = w.addStack(); h.centerAlignContent(); avatarImg(h, 30, new Color('#ffffff')); h.addSpacer(7);
-  const who = h.addStack(); who.layoutVertically(); text(who, data.owner || data.name || '麦田', 12); text(who, stale ? '⚠︎ 旧数据' : (data.owner ? data.name || '麦田' : ''), 10, stale ? C.down : C.dim, 'medium');
+  const who = h.addStack(); who.layoutVertically(); text(who, data.owner || data.name || '星垠', 12); text(who, stale ? '⚠︎ 旧数据' : (data.owner ? data.name || '星垠' : ''), 10, stale ? C.down : C.dim, 'medium');
   w.addSpacer();
   fansBlock(w, 26);
   if (data.site) { w.addSpacer(3); const r = w.addStack(); text(r, data.site.salesOnly ? '7天支付 ' : '7天 ', 10.5, C.dim, 'medium'); text(r, data.site.salesOnly ? salesMoney(data.site.revenue) : money(data.site.revenue), 11, C.gold); text(r, data.site.salesOnly ? ` · 订单 ${fmt(data.site.orders)}` : ` · 会员 ${fmt(data.site.vip)}`, 10.5, C.dim, 'medium'); }

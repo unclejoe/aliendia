@@ -7,9 +7,9 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-threads-locale-'));
-process.env.MAITIAN_CONFIG = path.join(dir, 'config.json');
-fs.writeFileSync(process.env.MAITIAN_CONFIG, '{}');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-threads-locale-'));
+process.env.ALIENDIA_CONFIG = path.join(dir, 'config.json');
+fs.writeFileSync(process.env.ALIENDIA_CONFIG, '{}');
 const { num, TH_FOLLOWERS, thActionsJs } = await import('../src/metrics.mjs');
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 

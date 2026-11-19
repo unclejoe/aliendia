@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-daemon-log-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-daemon-log-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const preloader = path.join(root, 'scripts', 'windows', 'daemon-log.mjs');
   fs.mkdirSync(path.dirname(preloader), { recursive: true });
@@ -45,7 +45,7 @@ test('Windows daemon starts even if its log directory cannot be created', (t) =>
   assert.equal(result.status, 0, result.error?.message || result.stderr);
   assert.match(result.stdout, /started/);
   assert.match(result.stderr, /still running/);
-  assert.equal(result.stderr.match(/麦田运行日志写入失败/g)?.length, 1);
+  assert.equal(result.stderr.match(/星垠运行日志写入失败/g)?.length, 1);
 });
 
 test('Windows daemon preserves output and exit status when log writes fail and then recover', (t) => {
@@ -63,6 +63,6 @@ test('Windows daemon preserves output and exit status when log writes fail and t
   assert.equal(result.status, 23, result.error?.message || result.stderr);
   assert.match(result.stdout, /normal stdout while disk is full/);
   assert.match(result.stderr, /normal stderr while disk is full/);
-  assert.equal(result.stderr.match(/麦田运行日志写入失败/g)?.length, 1);
+  assert.equal(result.stderr.match(/星垠运行日志写入失败/g)?.length, 1);
   assert.match(readLog(), /logging recovered[\s\S]*退出（状态 23）/);
 });

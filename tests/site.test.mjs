@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-site-'));
-process.env.MAITIAN_CONFIG = path.join(dir, 'config.json');
-fs.writeFileSync(process.env.MAITIAN_CONFIG, JSON.stringify({ name: '麦田' }));
+process.env.ALIENDIA_CONFIG = path.join(dir, 'config.json');
+fs.writeFileSync(process.env.ALIENDIA_CONFIG, JSON.stringify({ name: '星垠' }));
 
 const { config } = await import('../src/feishu.mjs');
 const { siteEnabled, refreshSite } = await import('../src/site.mjs');

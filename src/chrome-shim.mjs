@@ -1,7 +1,7 @@
 // 专用 Chrome 的直连驱动：用调试端口实现插件代码依赖的那几个 chrome.* 接口，
-// 这样 麦田发布助手（插件）lib 下的适配器不用改就能在中控进程里跑。
+// 这样 星垠发布助手（插件）lib 下的适配器不用改就能在中控进程里跑。
 import { spawn, execFileSync } from 'node:child_process';
-import os from 'node:os'; import path from 'node:path'; import fs from 'node:fs';
+import os from 'node:os'; import { fileURLToPath } from 'node:url'; import path from 'node:path'; import fs from 'node:fs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { config } from './feishu.mjs';
 
@@ -9,7 +9,9 @@ const profileOf = (settings) => path.resolve((settings.chromeProfile || '~/publi
 export const PROFILE = profileOf(config);
 const BIN = process.platform === 'win32'
   ? ([process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA, 'C:\\Program Files'].filter(Boolean).map(d => path.join(d, 'Google', 'Chrome', 'Application', 'chrome.exe')).find(p => fs.existsSync(p)) || 'chrome.exe')
-  : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  : process.platform === 'linux'
+    ? (['/usr/bin/google-chrome-stable', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium'].find(p => fs.existsSync(p)) || 'chromium')
+    : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const context = new AsyncLocalStorage(), connections = new Map(), owners = new Map();
 let nextTab = 1000;
@@ -62,6 +64,14 @@ async function launchChrome({ foreground = false } = {}) {
     fs.mkdirSync(PROFILE, { recursive: true });
     const args = [`--user-data-dir=${PROFILE}`, `--remote-debugging-port=${PORT}`, '--remote-debugging-address=127.0.0.1', '--no-first-run', '--no-default-browser-check',
       '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--window-size=1500,1000'];
+    if (config.plugin !== 'store') {   // 本地插件目录的求法与 plugin.mjs localDir() 保持一致
+      const d = config.pluginDir || 'extension';
+      const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+      const ext = path.isAbsolute(d) ? d : path.join(root, d);
+      if (fs.existsSync(path.join(ext, 'manifest.json'))) args.push(`--disable-extensions-except=${ext}`, `--load-extension=${ext}`);
+    }
+    if (process.env.ALIENDIA_CHROME_PROXY) args.push(`--proxy-server=${process.env.ALIENDIA_CHROME_PROXY}`);   // 国内云主机访问 X/YouTube/Instagram 走代理
+    if (process.env.ALIENDIA_CHROME_NOSANDBOX) args.push('--no-sandbox');                                      // 容器内跑 Chromium 时需要
     const proc = spawn(BIN, args, { detached: true, stdio: 'ignore' });
     let launchError;
     proc.on('error', e => { launchError = e; });

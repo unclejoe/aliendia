@@ -30,7 +30,7 @@ test('tunnel file and feishu notice never include the key', async () => {
   assert.match(notes[0], /不含口令/);
 
   const gated = [];
-  await publishTunnelAddress('https://maitian.example/?key=plain-secret', {
+  await publishTunnelAddress('https://aliendia.example/?key=plain-secret', {
     named: true,
     gated: true,
     readPrev: () => null,
@@ -39,5 +39,5 @@ test('tunnel file and feishu notice never include the key', async () => {
   });
   assert.equal(gated[0].includes('plain-secret'), false);
   assert.equal(gated[0].includes('不含口令'), false);
-  assert.match(gated[0], /https:\/\/maitian\.example/);
+  assert.match(gated[0], /https:\/\/aliendia\.example/);
 });

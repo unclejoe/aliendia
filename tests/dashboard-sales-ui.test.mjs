@@ -22,7 +22,7 @@ function boardContext() {
 }
 function pageContext() {
   const ctx = vm.createContext({ console, Date, URLSearchParams, fetch: () => new Promise(() => {}), setInterval() {}, clearInterval() {}, addEventListener() {}, location: { hash: '#/convert' }, document: { querySelector() { return null; }, addEventListener() {}, createElement() { return {}; } } });
-  vm.runInContext(fs.readFileSync(path.join(root,'src/web/mt.js'),'utf8')+'\n'+inline('src/web/pages.html'),ctx);
+  vm.runInContext(fs.readFileSync(path.join(root,'src/web/aliendia.js'),'utf8')+'\n'+inline('src/web/pages.html'),ctx);
   return ctx;
 }
 

@@ -4,7 +4,7 @@
 
 ## 会不会封号？
 
-风险降低，但不是零。麦田对国内四家只填写、不发布，最后一下由你自己点；同一条视频每个平台只上传一次，中控的防重就是为这个；小红书只读页面上已经渲染的内容，像人一样滚动点击，低频操作。见 [各平台的坑](../README.md#各平台的坑实战总结)。
+风险降低，但不是零。星垠对国内四家只填写、不发布，最后一下由你自己点；同一条视频每个平台只上传一次，中控的防重就是为这个；小红书只读页面上已经渲染的内容，像人一样滚动点击，低频操作。见 [各平台的坑](../README.md#各平台的坑实战总结)。
 
 ## Windows 上能用吗？
 
@@ -20,7 +20,7 @@
 
 ## 视频号为什么老掉线？
 
-视频号的登录态本来就短，`config.json` 的 `keepAlive` 会给这类平台定时刷一下保活。还是掉了就在网页「系统 → 平台」里点「去登录」，只打开这一家的后台，在跑麦田的那台机器上用专用 Chrome 扫码。见 [README](../README.md) 的「配置要点（config.json）」和「平台管理」。
+视频号的登录态本来就短，`config.json` 的 `keepAlive` 会给这类平台定时刷一下保活。还是掉了就在网页「系统 → 平台」里点「去登录」，只打开这一家的后台，在跑星垠的那台机器上用专用 Chrome 扫码。见 [README](../README.md) 的「配置要点（config.json）」和「平台管理」。
 
 ## 体检为什么要等很久？
 
@@ -34,7 +34,7 @@ node src/hub.mjs doctor --only douyin,channels
 
 ## 抖音提示「检测到高危插件」，页面暂停了？
 
-专用 Chrome 里装了别的插件。篡改猴（Tampermonkey）、抓包 / 拦截请求这类插件会被抖音判成高危，整个页面暂停。专用 Chrome 里只留「麦田发布助手」，其他插件到 `chrome://extensions` 里删掉或停用，再刷新抖音后台。日常插件装在你平时用的 Chrome 里就行，两边互不影响。
+专用 Chrome 里装了别的插件。篡改猴（Tampermonkey）、抓包 / 拦截请求这类插件会被抖音判成高危，整个页面暂停。专用 Chrome 里只留「星垠发布助手」，其他插件到 `chrome://extensions` 里删掉或停用，再刷新抖音后台。日常插件装在你平时用的 Chrome 里就行，两边互不影响。
 
 ## 同一 Wi-Fi 的手机打不开大屏？
 
@@ -46,4 +46,4 @@ X、YouTube、Instagram、Threads、知识站的线上查重如果出错，这�
 
 ## 还有问题？
 
-到 [Discussions](https://github.com/CzzzzzzJ/mdldm-maitian/discussions) 问。
+到 [Discussions](https://github.com/your-account/aliendia/discussions) 问。

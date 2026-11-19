@@ -6,12 +6,12 @@ import os from 'node:os';
 import { once } from 'node:events';
 
 test('schedule settings validate and persist atomically, preserve other settings, and reject stale edits', async t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-schedule-settings-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-schedule-settings-'));
   const configFile = path.join(dir, 'config.json');
   const original = { web: { port: 0, key: 'fixture' }, rootPath: dir, site: { enabled: false }, disabled: ['xhs'] };
   fs.writeFileSync(configFile, JSON.stringify(original));
-  process.env.MAITIAN_CONFIG = configFile;
-  process.env.MAITIAN_DB = path.join(dir, 'hub.db');
+  process.env.ALIENDIA_CONFIG = configFile;
+  process.env.ALIENDIA_DB = path.join(dir, 'hub.db');
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
   const { startWeb } = await import('../src/web.mjs');
@@ -20,7 +20,7 @@ test('schedule settings validate and persist atomically, preserve other settings
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = 'http://127.0.0.1:' + server.address().port;
   const url = base + '/api/schedules';
-  const headers = { cookie: 'mt_key=' + original.web.key, 'content-type': 'application/json' };
+  const headers = { cookie: 'aliendia_key=' + original.web.key, 'content-type': 'application/json' };
   const post = (body, extra) => fetch(url, { method: 'POST', headers: { ...headers, ...extra }, body: JSON.stringify(body) });
   const get = async () => (await fetch(url, { headers })).json();
   const state = () => JSON.parse(fs.readFileSync(configFile, 'utf8'));

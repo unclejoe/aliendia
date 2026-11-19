@@ -7,10 +7,10 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-kuaishou-fans-'));
-process.env.MAITIAN_CONFIG = path.join(dir, 'config.json');
-process.env.MAITIAN_DB = path.join(dir, 'hub.db');
-fs.writeFileSync(process.env.MAITIAN_CONFIG, '{}');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-kuaishou-fans-'));
+process.env.ALIENDIA_CONFIG = path.join(dir, 'config.json');
+process.env.ALIENDIA_DB = path.join(dir, 'hub.db');
+fs.writeFileSync(process.env.ALIENDIA_CONFIG, '{}');
 const { readKuaishouFans } = await import('../src/followers.mjs');
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 

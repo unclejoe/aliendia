@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 function fixture(t, provider = 'xiaoe') {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-sales-only-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-sales-only-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.cpSync(path.join(root, 'src'), path.join(dir, 'src'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
@@ -42,11 +42,11 @@ function fixture(t, provider = 'xiaoe') {
     export async function runBatch(project, batch) { call('runBatch', batch); return {}; }
   `);
   fs.writeFileSync(path.join(dir, 'src/board.mjs'), 'export async function boardSync() { return null; } export async function syncScheduledSales() { return null; }');
-  const env = { ...process.env, MAITIAN_CONFIG: config, MAITIAN_DB: path.join(dir, 'hub.db'), TEST_CALLS: calls, HUB_NO_WEB: '1', NODE_NO_WARNINGS: '1' };
+  const env = { ...process.env, ALIENDIA_CONFIG: config, ALIENDIA_DB: path.join(dir, 'hub.db'), TEST_CALLS: calls, HUB_NO_WEB: '1', NODE_NO_WARNINGS: '1' };
   const run = (args) => spawnSync(process.execPath, args, { cwd: dir, env, encoding: 'utf8', timeout: 10000 });
   const script = (code) => run(['--input-type=module', '-e', code]);
   const init = script(`await import('./src/db.mjs');`); assert.equal(init.status, 0, init.stderr);
-  const db = () => new DatabaseSync(env.MAITIAN_DB);
+  const db = () => new DatabaseSync(env.ALIENDIA_DB);
   return { dir, cfg, env, script, db, run: (...args) => run(['src/hub.mjs', ...args]),
     calls: () => fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [] };
 }
@@ -128,7 +128,7 @@ test('daily routine checks preserve separate publication windows for a pending c
   const f = fixture(t, 'custom');
   const later = new Date(Date.now() + 12 * 3600000).toLocaleTimeString('en-GB', {timeZone:'Asia/Shanghai'}).slice(0, 5);
   const daily = { mode: 'daily', times: [later] };
-  fs.writeFileSync(f.env.MAITIAN_CONFIG, JSON.stringify({ ...f.cfg, plugin: 'local', schedules: { sales: daily, daemon: daily } }));
+  fs.writeFileSync(f.env.ALIENDIA_CONFIG, JSON.stringify({ ...f.cfg, plugin: 'local', schedules: { sales: daily, daemon: daily } }));
   fs.mkdirSync(path.join(f.dir, 'tools')); fs.writeFileSync(path.join(f.dir, 'tools/x-article-quote.mjs'), '');
   fs.mkdirSync(path.join(f.dir, 'data'));
   const clock = Date.now();

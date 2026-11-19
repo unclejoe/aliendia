@@ -1,0 +1,20 @@
+NOTICE
+
+This directory (extension/) is derived from the upstream open-source project
+"mdldm-maitian-publisher" (麦田发布助手) by CzzzzzzJ,
+https://github.com/CzzzzzzJ/mdldm-maitian-publisher
+licensed under the Apache License, Version 2.0 (see LICENSE in this directory).
+
+Modifications for this distribution ("aliendia" / 星垠 white-label):
+
+- Renamed the extension and all user-facing strings (麦田发布助手 → 星垠发布助手).
+- Replaced extension icons with the aliendia logo.
+- Removed the "AI 写文案" side-panel feature and lib/aicopy.js, which depended
+  on the upstream author's paid knowledge-site service (www.mdldm.club), and
+  removed the corresponding host permission from manifest.json.
+- Adjusted internal identifiers (e.g. __maitianPatched → __aliendiaPatched)
+  and comments.
+
+Apache License, Version 2.0 requires that this notice be retained and that
+the original LICENSE file accompany the distribution. Changes are marked in
+the repository history.

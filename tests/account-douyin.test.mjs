@@ -6,7 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 async function fixture(t, pages) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-douyin-account-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-douyin-account-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.copyFileSync(new URL('../src/account-douyin.mjs', import.meta.url), path.join(dir, 'account-douyin.mjs'));
   fs.writeFileSync(path.join(dir, 'driver.mjs'), `

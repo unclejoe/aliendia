@@ -1,5 +1,5 @@
-﻿# 麦田 · Windows 登录自启
-# 给当前 Windows 用户注册计划任务，登录后运行麦田，日志追加到 data\daemon.log。
+﻿# 星垠 · Windows 登录自启
+# 给当前 Windows 用户注册计划任务，登录后运行星垠，日志追加到 data\daemon.log。
 # 在仓库根目录运行 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-windows-autostart.ps1
 #   不加参数    注册登录自启
 #   -StartNow   注册后立即启动，并检查大屏端口
@@ -15,7 +15,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $userSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-$taskName = "MaitianDaemon-$userSid"
+$taskName = "AliendiaDaemon-$userSid"
 $taskPath = '\'
 
 if ($Uninstall) {
@@ -32,7 +32,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $configPath = Join-Path $root 'config.json'
 $logPath = Join-Path $root 'data\daemon.log'
 if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
-  throw '找不到 config.json，请先在麦田仓库目录运行 node src/init.mjs。'
+  throw '找不到 config.json，请先在星垠仓库目录运行 node src/init.mjs。'
 }
 if (-not $NodePath) { $NodePath = (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source }
 if (-not (Test-Path -LiteralPath $NodePath -PathType Leaf)) {
@@ -48,8 +48,8 @@ $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) 
   -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
 
 Register-ScheduledTask -TaskName $taskName -TaskPath $taskPath -Action $action -Trigger $trigger `
-  -Principal $principal -Settings $settings -Description '启动麦田发布中控' -Force | Out-Null
-Write-Host "已启用 Windows 登录自启。下次登录 Windows 时启动麦田（计划任务：$taskName）。"
+  -Principal $principal -Settings $settings -Description '启动星垠发布中控' -Force | Out-Null
+Write-Host "已启用 Windows 登录自启。下次登录 Windows 时启动星垠（计划任务：$taskName）。"
 Write-Host "运行日志 $logPath"
 
 if (-not $StartNow) { return }
@@ -74,7 +74,7 @@ try {
     return
   }
   Start-ScheduledTask -TaskName $taskName -TaskPath $taskPath
-  Write-Host '已请求立即启动麦田。'
+  Write-Host '已请求立即启动星垠。'
   if ($port -gt 0) {
     for ($attempt = 0; $attempt -lt 60; $attempt++) {
       Start-Sleep -Milliseconds 250

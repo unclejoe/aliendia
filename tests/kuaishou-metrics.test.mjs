@@ -9,9 +9,9 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-kuaishou-metrics-'));
-process.env.MAITIAN_CONFIG = path.join(dir, 'config.json');
-fs.writeFileSync(process.env.MAITIAN_CONFIG, '{}');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-kuaishou-metrics-'));
+process.env.ALIENDIA_CONFIG = path.join(dir, 'config.json');
+fs.writeFileSync(process.env.ALIENDIA_CONFIG, '{}');
 const { readKuaishouVideoCards, kuaishouMetricsFromCards, kuaishouShareJs } = await import('../src/metrics.mjs');
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 

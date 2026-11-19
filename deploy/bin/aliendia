@@ -1,0 +1,59 @@
+#!/bin/bash
+# aliendia 指挥通道（供 OctoP 智能体专家在容器内使用）
+# 用法：aliendia <hub 子命令...>    例：aliendia status / aliendia plan /srv/publish/第5期
+# 原理：经挂载的 podman socket 调 REST API，在宿主机 aliendia-w 容器里执行 node src/hub.mjs <命令>
+set -uo pipefail
+
+SOCK="${PODMAN_SOCKET:-/run/podman/podman.sock}"
+C="${ALIENDIA_CONTAINER:-aliendia-w}"
+API="http://localhost"
+BODY_FILE=/tmp/.aln-exec-body
+
+[ -S "$SOCK" ] || { echo "错误：找不到 podman socket（$SOCK），指挥通道未接线" >&2; exit 2; }
+
+# 解帧：podman/docker 附加流是 [类型1B|0|0|0|长度4B] 帧头 + 内容
+demux() {
+python3 -c '
+import sys
+data = sys.stdin.buffer.read()
+out, i, n = b"", 0, len(data)
+if n >= 8 and data[0] in (1, 2) and data[1:4] == b"\x00\x00\x00" and int.from_bytes(data[4:8], "big") <= n - 8:
+    while i + 8 <= n and data[i] in (1, 2) and data[i+1:i+4] == b"\x00\x00\x00":
+        size = int.from_bytes(data[i+4:i+8], "big")
+        out += data[i+8:i+8+size]
+        i += 8 + size
+    sys.stdout.buffer.write(out)
+else:
+    sys.stdout.buffer.write(data)
+'
+}
+
+# 路径 1：libpod 原生 exec（创建即附加，一步出流）
+BODY=$(python3 -c 'import json,sys; print(json.dumps({"command": ["node", "src/hub.mjs", *sys.argv[1:]], "attachStdout": True, "attachStderr": True}))' "$@")
+CODE=$(curl -s -o "$BODY_FILE" -w '%{http_code}' --unix-socket "$SOCK" -X POST \
+  -H 'Content-Type: application/json' -d "$BODY" \
+  "$API/v1.0.0/libpod/containers/$C/exec" 2>/dev/null)
+if [ "$CODE" = "200" ]; then
+  demux < "$BODY_FILE"; rm -f "$BODY_FILE"; exit 0
+fi
+
+# 路径 2：docker 兼容两步（先建 exec 拿 Id，再 start 拿输出流）
+BODY2=$(python3 -c 'import json,sys; print(json.dumps({"Cmd": ["node", "src/hub.mjs", *sys.argv[1:]], "AttachStdout": True, "AttachStderr": True}))' "$@")
+EID=$(curl -s --unix-socket "$SOCK" -X POST \
+  -H 'Content-Type: application/json' -d "$BODY2" \
+  "$API/v1.0.0/containers/$C/exec" 2>/dev/null \
+  | python3 -c 'import json,sys
+try: print(json.load(sys.stdin).get("Id",""))
+except Exception: print("")')
+if [ -n "$EID" ]; then
+  curl -s --unix-socket "$SOCK" -X POST \
+    -H 'Content-Type: application/json' \
+    -d '{"Detach": false, "Tty": false}' \
+    "$API/v1.0.0/exec/$EID/start" 2>/dev/null | demux
+  exit 0
+fi
+
+echo "错误：exec 创建失败（libpod HTTP $CODE）" >&2
+[ -s "$BODY_FILE" ] && cat "$BODY_FILE" >&2
+rm -f "$BODY_FILE"
+exit 3

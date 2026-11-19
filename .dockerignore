@@ -1,0 +1,8 @@
+.git
+.zcode
+demo
+data
+chrome-profile
+node_modules
+config.json
+*.log

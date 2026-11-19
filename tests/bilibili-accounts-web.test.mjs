@@ -7,15 +7,15 @@ import { once } from 'node:events';
 
 test('account editor is authenticated and only saves validated Bilibili account fields', async t => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-account-web-'));
-  process.env.MAITIAN_CONFIG = path.join(tmp, 'config.json');
-  process.env.MAITIAN_DB = path.join(tmp, 'data.db');
-  const disk = () => JSON.parse(fs.readFileSync(process.env.MAITIAN_CONFIG, 'utf8'));
+  process.env.ALIENDIA_CONFIG = path.join(tmp, 'config.json');
+  process.env.ALIENDIA_DB = path.join(tmp, 'data.db');
+  const disk = () => JSON.parse(fs.readFileSync(process.env.ALIENDIA_CONFIG, 'utf8'));
   const seed = {
     web: { port: 0, key: 'test-key' }, feishuWebhook: 'private-placeholder',
     disabled: ['xhs'], rootPath: tmp,
     bilibiliAccounts: [{ id: 'second', name: '副号', uid: '200', chromePort: 23456, chromeProfile: path.join(tmp, 'private-profile') }],
   };
-  fs.writeFileSync(process.env.MAITIAN_CONFIG, JSON.stringify(seed));
+  fs.writeFileSync(process.env.ALIENDIA_CONFIG, JSON.stringify(seed));
   const { startWeb } = await import('../src/web.mjs');
   const server = startWeb();
   t.after(async () => {
@@ -24,7 +24,7 @@ test('account editor is authenticated and only saves validated Bilibili account 
   });
   await once(server, 'listening');
   const url = `http://127.0.0.1:${server.address().port}/api/bilibili-accounts`;
-  const auth = { cookie: 'mt_key=test-key' };
+  const auth = { cookie: 'aliendia_key=test-key' };
   const post = body => fetch(url, {
     method: 'POST', headers: { ...auth, 'content-type': 'application/json' },
     body: JSON.stringify(body),

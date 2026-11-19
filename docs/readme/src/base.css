@@ -1,10 +1,10 @@
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,'PingFang SC',sans-serif;color:#1c1a16;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,'PingFang SC',sans-serif;color:#1a1526;-webkit-font-smoothing:antialiased}
 .desk{position:absolute;inset:0;background:
-  radial-gradient(900px 520px at 22% 18%,#f7f0e1 0%,transparent 62%),
-  radial-gradient(1000px 640px at 88% 90%,#dfe8d6 0%,transparent 60%),
-  linear-gradient(135deg,#efe7d8,#e4e7dc 52%,#d9e3e8)}
-.desk:after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(60,60,40,.09) 1.6px,transparent 1.8px);background-size:28px 28px}
+  radial-gradient(900px 520px at 22% 18%,#f4f1fb 0%,transparent 62%),
+  radial-gradient(1000px 640px at 88% 90%,#e0daf2 0%,transparent 60%),
+  linear-gradient(135deg,#f1eefa,#e9e5f4 52%,#dcd6ee)}
+.desk:after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(50,40,80,.09) 1.6px,transparent 1.8px);background-size:28px 28px}
 .mono{font-family:'SF Mono',Menlo,monospace}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:0 6px 18px -10px rgba(0,0,0,.35);font-weight:700}
 .win{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 30px 70px -24px rgba(30,30,20,.5),0 0 0 1px rgba(0,0,0,.08)}

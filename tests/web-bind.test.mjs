@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KEY = 'plain-key-should-not-leak';
 
 function boot(host) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-web-bind-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-web-bind-'));
   const cfg = path.join(dir, 'config.json');
   const web = { port: 0, key: KEY };
   if (host) web.host = host;
@@ -30,7 +30,7 @@ function boot(host) {
     await new Promise((resolve) => srv.close(resolve));
   `], {
     cwd: root,
-    env: { ...process.env, MAITIAN_CONFIG: cfg, MAITIAN_DB: path.join(dir, 'hub.db'), NODE_NO_WARNINGS: '1' },
+    env: { ...process.env, ALIENDIA_CONFIG: cfg, ALIENDIA_DB: path.join(dir, 'hub.db'), NODE_NO_WARNINGS: '1' },
     encoding: 'utf8',
     timeout: 15000,
   });

@@ -1,14 +1,14 @@
 # AGENTS.md
 
-麦田（`mdldm-maitian`）：跑在常开电脑上的自媒体多平台发布中控。Node.js ≥ 22.5 的纯 ESM，没有打包、没有依赖安装、`package.json` 里没有 scripts。入口是 `node src/hub.mjs`（`bin` 名 `maitian`）。
+星垠（`aliendia`）：跑在常开电脑上的自媒体多平台发布中控。Node.js ≥ 22.5 的纯 ESM，没有打包、没有依赖安装、`package.json` 里没有 scripts。入口是 `node src/hub.mjs`（`bin` 名 `aliendia`）。
 
 三块分工，改代码前先分清该动哪一块：
 
 | 部分 | 位置 | 做什么 |
 |---|---|---|
-| 发布 skill | `skills/maitian-publish/` | 看片、按平台规则写「发布素材.md」、生成并校验 `publish.json` |
-| 麦田本体（本仓库） | `src/` | 调度、任务状态、防重、取链接、采数据、网页大屏、飞书通知 |
-| 麦田发布助手 | 独立仓库 / Chrome 商店插件 `eaaipbilkhibicihiollecmbpneikpnj` | 各平台上传页的填写适配器。本仓库**不包含**填写逻辑 |
+| 发布 skill | `skills/aliendia-publish/` | 看片、按平台规则写「发布素材.md」、生成并校验 `publish.json` |
+| 星垠本体（本仓库） | `src/` | 调度、任务状态、防重、取链接、采数据、网页大屏、飞书通知 |
+| 星垠发布助手 | 独立仓库 / Chrome 商店插件 `eaaipbilkhibicihiollecmbpneikpnj` | 各平台上传页的填写适配器。本仓库**不包含**填写逻辑 |
 
 链路：成片 → skill 写发布素材 → `make-publish.mjs` 生成 `publish.json` → `validate.mjs` 校验 → `hub plan` 登记 → `hub run` 分批填写 → 国内平台停在「待你点发布」→ 守护进程到点取链接 → 每天采流量和粉丝 → `web.mjs` 大屏 + `feishu.mjs` 卡片。
 
@@ -46,9 +46,9 @@ node src/validate.mjs <工程目录>
 
 `src/hub.mjs` 是 CLI 和守护进程。`daemon` 默认每 60 分钟巡检一次：扫发布计划、提醒还没点发布的平台、到点 `sync` 取链接、头三天按 `sampleHours`（默认 6 小时）加密采样、每天 10 点后采近 30 天流量并出第 1/3/7 天复盘、`keepAlive` 平台保活。小鹅通销售和最近订单另按独立计划同步，默认每 60 分钟一次。「系统 → 自动调度」可分别设置巡检和销售同步的间隔，或指定每日的北京时间。网页由守护进程拉起（`HUB_NO_WEB=1` 可关），默认只监听 `127.0.0.1:8787`。口令在 `config.json` 的 `web.key`，不写进启动日志、`data/tunnel.json` 和飞书。局域网要显式把 `web.host` 设成 `0.0.0.0`。同一期的 `hub run` / `hub submit` 用跨进程发布锁（进程不在或租约过期可接手）。X、YouTube、Instagram、Threads、知识站查重失败时停在「待你点发布」，不当成没有重复继续上传。
 
-状态在 SQLite（`node:sqlite`），默认 `data/hub.db`，可用 `MAITIAN_DB` 换路径。表在 `src/db.mjs`：`episodes` / `tasks`（平台状态机）/ `metrics` + `samples` / `snapshots`（发布时的 `publish.json`）/ `logs` / `meta`，以及站点转化、小鹅通订单、账号作品流量。已到位状态 `LOCKED`（`filled`、`awaiting_user`、`scheduled`、`published`）不允许再跑，这是防重。`config.disabled` 里的平台不登录、不体检、不发布、不采粉丝；`src/web.mjs` 改的是同一个 `config` 对象，守护进程不用重启。
+状态在 SQLite（`node:sqlite`），默认 `data/hub.db`，可用 `ALIENDIA_DB` 换路径。表在 `src/db.mjs`：`episodes` / `tasks`（平台状态机）/ `metrics` + `samples` / `snapshots`（发布时的 `publish.json`）/ `logs` / `meta`，以及站点转化、小鹅通订单、账号作品流量。已到位状态 `LOCKED`（`filled`、`awaiting_user`、`scheduled`、`published`）不允许再跑，这是防重。`config.disabled` 里的平台不登录、不体检、不发布、不采粉丝；`src/web.mjs` 改的是同一个 `config` 对象，守护进程不用重启。
 
-配置从 `config.json` 读，路径可被 `MAITIAN_CONFIG` 覆盖。`src/feishu.mjs` 在 import 时就读配置，文件不存在会 `process.exit(1)`。因此测试必须在 import 任何 `src/*.mjs` **之前**把 `MAITIAN_CONFIG`（以及会写库的用例的 `MAITIAN_DB`）指到临时文件。`config.json`、`config.json.bak`（`config-admin.mjs` 保存前的备份）、`data/`、`chrome-profile/` 都在 `.gitignore` 里，不要提交。
+配置从 `config.json` 读，路径可被 `ALIENDIA_CONFIG` 覆盖。`src/feishu.mjs` 在 import 时就读配置，文件不存在会 `process.exit(1)`。因此测试必须在 import 任何 `src/*.mjs` **之前**把 `ALIENDIA_CONFIG`（以及会写库的用例的 `ALIENDIA_DB`）指到临时文件。`config.json`、`config.json.bak`（`config-admin.mjs` 保存前的备份）、`data/`、`chrome-profile/` 都在 `.gitignore` 里，不要提交。
 
 浏览器驱动在 `src/driver.mjs`：默认 `driver: direct`，用 `src/chrome-shim.mjs` 在 Node 里模拟插件要的 `chrome.tabs` / `chrome.debugger`，再动态 `import` 插件目录里的 `lib/publish.js`。`driver: plugin` 则走 `src/bridge.mjs` 的开发桥。插件目录由 `src/plugin.mjs` 决定：`plugin: store`（默认）读专用 Chrome 资料目录里商店版的最新版本；`plugin: local` 用 `pluginDir`。字段字数、禁词、封面规则也从插件的 `lib/bundle.js` 来，`validate.mjs` 只额外检查成片 faststart（moov 在文件头）。改「某个平台怎么填表」不在本仓库，在发布助手里。
 
@@ -60,7 +60,7 @@ node src/validate.mjs <工程目录>
 
 ## 改代码时注意
 
-- 一个改动只做一件事。平台规则要同时对上三处：发布助手的 `PLATFORMS`、本仓库 `make-publish.mjs` 的字段提取、`skills/maitian-publish/SKILL.md` 的写法。采集器在 `src/metrics.mjs` 的 `collectors` 和 `src/followers.mjs`；新平台还要登记 `hub.mjs` 的 `ALL_IDS` / `LOGIN_PAGES` 和 `db.mjs` 的 `NAMES`。
+- 一个改动只做一件事。平台规则要同时对上三处：发布助手的 `PLATFORMS`、本仓库 `make-publish.mjs` 的字段提取、`skills/aliendia-publish/SKILL.md` 的写法。采集器在 `src/metrics.mjs` 的 `collectors` 和 `src/followers.mjs`；新平台还要登记 `hub.mjs` 的 `ALL_IDS` / `LOGIN_PAGES` 和 `db.mjs` 的 `NAMES`。
 - 国内平台只填写、不点最终发布。小红书只读已渲染内容，不在页面里直接调它的接口。
 - 网页改动在 `src/web.mjs`（路由和数据）和 `src/web/board.html`、`pages.html`、`mt.js`、`mt.css`。页面口令是 `web.key`，没有口令的请求一律 401。默认只绑本机，启动日志不打印口令。
-- 测试用 `node:test` + `node:assert/strict`。会碰本机已装插件或真实 `config.json` 的用例，用临时 `MAITIAN_CONFIG` / `MAITIAN_DB` 隔开。
+- 测试用 `node:test` + `node:assert/strict`。会碰本机已装插件或真实 `config.json` 的用例，用临时 `ALIENDIA_CONFIG` / `ALIENDIA_DB` 隔开。

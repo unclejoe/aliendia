@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 test('sales scheduler fetches full history once daily, throttles success and failure, and respects shutdown', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-sales-schedule-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-sales-schedule-'));
   try {
     fs.cpSync(path.join(root, 'src'), path.join(dir, 'src'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
@@ -59,7 +59,7 @@ test('sales scheduler fetches full history once daily, throttles success and fai
       const snapshot=db.prepare('SELECT * FROM site_daily ORDER BY day').all();config.site.enabled=false;refreshSite();now+=3600000;
       assert.equal(await syncSalesIfDue(now),null);assert.equal(calls.length,5);assert.deepEqual(db.prepare('SELECT * FROM site_daily ORDER BY day').all(),snapshot);db.close();
     `);
-    const result = spawnSync(process.execPath, [path.join(dir, 'verify.mjs')], { cwd: dir, env: { ...process.env, MAITIAN_CONFIG: path.join(dir, 'config.json'), MAITIAN_DB: path.join(dir, 'hub.db'), NODE_NO_WARNINGS: '1' }, encoding: 'utf8', timeout: 10000 });
+    const result = spawnSync(process.execPath, [path.join(dir, 'verify.mjs')], { cwd: dir, env: { ...process.env, ALIENDIA_CONFIG: path.join(dir, 'config.json'), ALIENDIA_DB: path.join(dir, 'hub.db'), NODE_NO_WARNINGS: '1' }, encoding: 'utf8', timeout: 10000 });
     assert.equal(result.status, 0, result.stderr || result.error?.message);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

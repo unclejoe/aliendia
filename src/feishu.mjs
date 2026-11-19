@@ -1,7 +1,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { tunnelBoardUrl } from './tunnel-url.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const CFG = process.env.MAITIAN_CONFIG || path.join(ROOT, 'config.json');
+export const CFG = process.env.ALIENDIA_CONFIG || path.join(ROOT, 'config.json');
 if (!fs.existsSync(CFG)) { console.error('还没有 config.json：先运行 node src/init.mjs（安装向导），或者 node src/demo.mjs 用假数据看看效果'); process.exit(1); }
 export const config = JSON.parse(fs.readFileSync(CFG, 'utf8'));
 
@@ -14,13 +14,13 @@ const esc = (s) => String(s).replace(/[<>]/g, (c) => ({ '<': '&lt;', '>': '&gt;'
 const link = (s) => esc(s).replace(/https?:\/\/[^\s；;，,）)]+/g, (u) => `[${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 42)}${u.length > 50 ? '…' : ''}](${u})`);
 
 function webUrl() {
-  try { return tunnelBoardUrl(fs.readFileSync(process.env.MAITIAN_TUNNEL || path.join(ROOT, 'data', 'tunnel.json'), 'utf8')); }
+  try { return tunnelBoardUrl(fs.readFileSync(process.env.ALIENDIA_TUNNEL || path.join(ROOT, 'data', 'tunnel.json'), 'utf8')); }
   catch { return ''; }
 }
 
 export function toCard(text) {
   const lines = String(text).split('\n').map((l) => l.trim());
-  const head = lines.shift() || '麦田';
+  const head = lines.shift() || '星垠';
   const template = (COLOR.find(([re]) => re.test(head)) || [null, 'blue'])[1];
   // 标题太长（比如「✅ 期名」）：期名放标题，后半句放副标题
   const [title, ...restHead] = head.split(/\s*[|｜]\s*(?=[^|｜]*$)/);
@@ -41,8 +41,8 @@ export function toCard(text) {
   if (!elements.length) elements.push({ tag: 'markdown', content: link(head) });
   const url = webUrl();
   elements.push({ tag: 'hr' });
-  elements.push({ tag: 'note', elements: [{ tag: 'plain_text', content: `麦田 · ${new Date().toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' }).slice(5, 16)}` }] });
-  if (url) elements.push({ tag: 'action', actions: [{ tag: 'button', text: { tag: 'plain_text', content: '打开麦田' }, type: 'primary', url }] });
+  elements.push({ tag: 'note', elements: [{ tag: 'plain_text', content: `星垠 · ${new Date().toLocaleString('zh-CN', { hour12: false, timeZone: 'Asia/Shanghai' }).slice(5, 16)}` }] });
+  if (url) elements.push({ tag: 'action', actions: [{ tag: 'button', text: { tag: 'plain_text', content: '打开星垠' }, type: 'primary', url }] });
   return { config: { wide_screen_mode: true }, header: { template, title: { tag: 'plain_text', content: title.slice(0, 80) }, ...(restHead.length ? { subtitle: { tag: 'plain_text', content: restHead.join(' ').slice(0, 80) } } : {}) }, elements };
 }
 
@@ -66,7 +66,7 @@ export async function notify(text, { quiet = false } = {}) {
 export async function testFeishu(webhook) {
   if (!webhook) return { ok: false, error: '先填 webhook' };
   try {
-    const j = await post({ msg_type: 'text', content: { text: '麦田 · 集成测试 ✅\n这是一条从系统页发出的测试消息。' } }, webhook);
+    const j = await post({ msg_type: 'text', content: { text: '星垠 · 集成测试 ✅\n这是一条从系统页发出的测试消息。' } }, webhook);
     if (j && j.code !== undefined && j.code !== 0) return { ok: false, error: (j.msg && String(j.msg).slice(0, 200)) || JSON.stringify(j).slice(0, 200) };
     return { ok: true };
   } catch (e) { return { ok: false, error: e.message }; }

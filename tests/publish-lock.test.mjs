@@ -14,10 +14,10 @@ const waitFor = async (predicate) => {
 };
 
 function world(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-publish-lock-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-publish-lock-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const dbPath = path.join(dir, 'hub.db');
-  const env = { ...process.env, MAITIAN_DB: dbPath, NODE_NO_WARNINGS: '1' };
+  const env = { ...process.env, ALIENDIA_DB: dbPath, NODE_NO_WARNINGS: '1' };
   const children = [];
   t.after(() => { for (const p of children) if (p.exitCode === null) p.kill('SIGKILL'); });
   const node = (code, extra = {}) => {

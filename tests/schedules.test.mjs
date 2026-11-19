@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { setImmediate as flush } from 'node:timers/promises';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-clock-'));
-process.env.MAITIAN_CONFIG = path.join(dir, 'config.json');
-process.env.MAITIAN_DB = path.join(dir, 'data.db');
-fs.writeFileSync(process.env.MAITIAN_CONFIG, '{}');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-clock-'));
+process.env.ALIENDIA_CONFIG = path.join(dir, 'config.json');
+process.env.ALIENDIA_DB = path.join(dir, 'data.db');
+fs.writeFileSync(process.env.ALIENDIA_CONFIG, '{}');
 const { config } = await import('../src/feishu.mjs');
 const { db, setMeta } = await import('../src/db.mjs');
 const { normalizeSchedules, nextSlot, latestDailyDay, eveningCheckDue, linkCheckDue, notifyScheduleChange } = await import('../src/schedules.mjs');
@@ -69,7 +69,7 @@ test('a once-daily sweep just before link eligibility can retrieve it the next d
 });
 
 test('an atomic external config save wakes a sleeping schedule in the daemon process', async t => {
-  const configFile = process.env.MAITIAN_CONFIG;
+  const configFile = process.env.ALIENDIA_CONFIG;
   const now = at(24, '13:00');
   t.mock.method(Date, 'now', () => now);
   const previous = { sales: daily('17:00'), daemon: daily('18:00') };

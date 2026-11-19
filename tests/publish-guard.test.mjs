@@ -14,7 +14,7 @@ const waitFor = async (predicate) => {
 };
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-guard-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-guard-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.cpSync(path.join(root, 'src'), path.join(dir, 'src'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
@@ -74,7 +74,7 @@ function fixture(t) {
     export const igSubmit = async () => ({ ok: false, reason: 'no' });
     export const threadsSubmit = async () => ({ ok: false, reason: 'no' });
   `);
-  const env = { ...process.env, MAITIAN_CONFIG: config, MAITIAN_DB: path.join(dir, 'hub.db'), TEST_CALLS: calls, TEST_RELEASE: release, HUB_NO_WEB: '1', NODE_NO_WARNINGS: '1' };
+  const env = { ...process.env, ALIENDIA_CONFIG: config, ALIENDIA_DB: path.join(dir, 'hub.db'), TEST_CALLS: calls, TEST_RELEASE: release, HUB_NO_WEB: '1', NODE_NO_WARNINGS: '1' };
   const children = [];
   t.after(() => { for (const p of children) if (p.exitCode === null) p.kill('SIGKILL'); });
   const start = (args, extra = {}) => {
@@ -89,7 +89,7 @@ function fixture(t) {
   return {
     dir, env, release, start,
     calls: () => fs.existsSync(calls) ? fs.readFileSync(calls, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [],
-    tasks: () => { const db = new DatabaseSync(env.MAITIAN_DB); try { return db.prepare('SELECT platform, state, detail FROM tasks ORDER BY platform').all(); } finally { db.close(); } },
+    tasks: () => { const db = new DatabaseSync(env.ALIENDIA_DB); try { return db.prepare('SELECT platform, state, detail FROM tasks ORDER BY platform').all(); } finally { db.close(); } },
   };
 }
 
@@ -194,7 +194,7 @@ test('hub submit stops when the duplicate check fails', async (t) => {
 });
 
 test('instagram duplicate check does not treat a scheduled-page error as no duplicate', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-ig-check-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-ig-check-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.cpSync(path.join(root, 'src'), path.join(dir, 'src'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
@@ -209,7 +209,7 @@ test('instagram duplicate check does not treat a scheduled-page error as no dupl
     import { igExisting } from './src/checks.mjs';
     try { await igExisting('标题'); console.log('NO'); }
     catch (e) { console.log('THREW ' + e.message); }
-  `], { cwd: dir, env: { ...process.env, MAITIAN_CONFIG: path.join(dir, 'config.json'), MAITIAN_DB: path.join(dir, 'hub.db'), NODE_NO_WARNINGS: '1' }, encoding: 'utf8' });
+  `], { cwd: dir, env: { ...process.env, ALIENDIA_CONFIG: path.join(dir, 'config.json'), ALIENDIA_DB: path.join(dir, 'hub.db'), NODE_NO_WARNINGS: '1' }, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /THREW scheduled down/);
   assert.equal(result.stdout.includes('profile opened'), false);

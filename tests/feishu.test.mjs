@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-fs-'));
-process.env.MAITIAN_CONFIG = path.join(dir, 'config.json');
-fs.writeFileSync(process.env.MAITIAN_CONFIG, JSON.stringify({ name: '麦田', feishuWebhook: 'https://saved' }));
+process.env.ALIENDIA_CONFIG = path.join(dir, 'config.json');
+fs.writeFileSync(process.env.ALIENDIA_CONFIG, JSON.stringify({ name: '星垠', feishuWebhook: 'https://saved' }));
 
 test('成功', async () => {
   globalThis.fetch = async () => ({ json: async () => ({ code: 0 }) });
@@ -28,17 +28,17 @@ test('网络异常', async () => {
   assert.match(r.error, /offline/);
 });
 
-test('打开麦田按钮不带口令', async () => {
+test('打开星垠按钮不带口令', async () => {
   const file = path.join(dir, 'tunnel.json');
   fs.writeFileSync(file, JSON.stringify({ url: 'https://mt.example/?key=supersecret', base: 'https://mt.example/?key=supersecret' }));
-  process.env.MAITIAN_TUNNEL = file;
+  process.env.ALIENDIA_TUNNEL = file;
   try {
     const { toCard } = await import(`../src/feishu.mjs?card=${Date.now()}`);
     const text = JSON.stringify(toCard('✅ 完成\n一切正常'));
     assert.equal(text.includes('supersecret'), false);
     assert.equal(text.includes('key='), false);
     assert.match(text, /https:\/\/mt\.example/);
-  } finally { delete process.env.MAITIAN_TUNNEL; }
+  } finally { delete process.env.ALIENDIA_TUNNEL; }
 });
 
 test('空 webhook 直接报错', async () => {

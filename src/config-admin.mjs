@@ -88,7 +88,7 @@ function updateSettings(change, backup = false) {
   const disk = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
   const patch = change(disk);
   const updated = { ...disk, ...patch };
-  const tmpDir = fs.mkdtempSync(path.join(path.dirname(cfgPath), '.maitian-settings-'));
+  const tmpDir = fs.mkdtempSync(path.join(path.dirname(cfgPath), '.aliendia-settings-'));
   const tmpFile = path.join(tmpDir, 'config.json');
   try {
     fs.writeFileSync(tmpFile, JSON.stringify(updated, null, 2) + '\n', { mode: fs.statSync(cfgPath).mode & 0o777 });

@@ -1,4 +1,4 @@
-// 飞书验证码登录：打开麦田 → 点「发送验证码」→ 6 位码推到飞书群 → 输入后这台设备记住 30 天。
+// 飞书验证码登录：打开星垠 → 点「发送验证码」→ 6 位码推到飞书群 → 输入后这台设备记住 30 天。
 // 开启：config.web.login = "feishu"（需要已配 feishuWebhook）。口令 ?key= 仍然可用，作备用。
 // 安全：验证码 5 分钟有效、只能用一次、输错 5 次作废；60 秒内只能发一次、每小时最多 10 次；
 // 会话 token 随机 32 字节，库里只存哈希（data/sessions.json，不进 git）。
@@ -19,7 +19,7 @@ const isHttps = req => req.headers['x-forwarded-proto'] === 'https' || /https/.t
 const ip = req => req.headers['cf-connecting-ip'] || req.socket.remoteAddress || '';
 
 export function sessionOk(req) {
-  const t = cookie(req, 'mt_sess'); if (!t) return false;
+  const t = cookie(req, 'aliendia_sess'); if (!t) return false;
   const s = sessions[sha(t)]; return !!(s && s.exp > Date.now());
 }
 
@@ -35,7 +35,7 @@ export async function handleLogin(req, res, u, send) {
     const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
     pending = { hash: sha(code), at: now, tries: 0 }; sends.push(now);
     const who = ip(req), ua = String(req.headers['user-agent'] || '').match(/iPhone|iPad|Android|Macintosh|Windows/)?.[0] || '未知设备';
-    await notify(`🔐 麦田登录验证码\n验证码：${code}\n5 分钟内有效 · ${ua} · ${who}\n不是你本人在登录就忽略，别把验证码告诉别人`, { quiet: true });
+    await notify(`🔐 星垠登录验证码\n验证码：${code}\n5 分钟内有效 · ${ua} · ${who}\n不是你本人在登录就忽略，别把验证码告诉别人`, { quiet: true });
     send(res, 200, { ok: true }); return true;
   }
   if (u.pathname === '/login/verify' && req.method === 'POST') {
@@ -46,33 +46,33 @@ export async function handleLogin(req, res, u, send) {
     pending = null;
     const t = crypto.randomBytes(32).toString('base64url');
     sessions[sha(t)] = { exp: Date.now() + SESSION_DAYS * 864e5, at: new Date().toISOString(), ip: ip(req) }; save();
-    send(res, 200, { ok: true }, 'application/json; charset=utf-8', { 'set-cookie': `mt_sess=${t}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; SameSite=Lax${isHttps(req) ? '; Secure' : ''}` });
+    send(res, 200, { ok: true }, 'application/json; charset=utf-8', { 'set-cookie': `aliendia_sess=${t}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; SameSite=Lax${isHttps(req) ? '; Secure' : ''}` });
     return true;
   }
   return false;
 }
 
-const PAGE = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录麦田</title>
+const PAGE = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>登录星垠</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:-apple-system,'PingFang SC',sans-serif;color:#1c1a16;padding:20px;
-background:radial-gradient(700px 420px at 20% 15%,#f7f0e1,transparent 62%),radial-gradient(800px 520px at 90% 90%,#dfe8d6,transparent 60%),linear-gradient(135deg,#efe7d8,#e4e7dc 52%,#d9e3e8)}
-.c{width:100%;max-width:380px;background:rgba(255,255,255,.9);border-radius:22px;padding:34px 28px;box-shadow:0 24px 60px -30px rgba(30,30,20,.5);text-align:center}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:-apple-system,'PingFang SC',sans-serif;color:#f4f2fa;padding:20px;
+background:radial-gradient(700px 420px at 20% 15%,#2a1f47,transparent 62%),radial-gradient(800px 520px at 90% 90%,#141828,transparent 60%),linear-gradient(135deg,#151120,#1a1730 52%,#0e1322)}
+.c{width:100%;max-width:380px;background:rgba(24,20,38,.92);border-radius:22px;padding:34px 28px;box-shadow:0 24px 60px -30px rgba(0,0,10,.9);text-align:center}
 .mm{margin:0 auto 10px;display:block}
-h1{font-size:30px;font-weight:900}
-p{color:#6b6250;font-size:15px;margin:8px 0 22px;line-height:22px}
-button{width:100%;height:48px;border:0;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;background:#1c1a16;color:#fff}
+h1{font-size:30px;font-weight:900;color:#fff}
+p{color:#b6aed0;font-size:15px;margin:8px 0 22px;line-height:22px}
+button{width:100%;height:48px;border:0;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;background:#7C3AED;color:#fff}
 button:disabled{opacity:.45}
-input{width:100%;height:56px;border:2px solid #e3dccd;border-radius:14px;font:800 28px 'SF Mono',Menlo,monospace;letter-spacing:12px;text-align:center;margin:14px 0 12px;outline:none}
-input:focus{border-color:#F2B21B}
-.msg{min-height:22px;font-size:14px;margin-top:12px;color:#8a5a00}
-.ok{color:#2e7d32}
+input{width:100%;height:56px;border:2px solid #3a3355;border-radius:14px;font:800 28px 'SF Mono',Menlo,monospace;letter-spacing:12px;text-align:center;margin:14px 0 12px;outline:none;background:#151126;color:#fff}
+input:focus{border-color:#A855F7}
+.msg{min-height:22px;font-size:14px;margin-top:12px;color:#d8b4fe}
+.ok{color:#4ade80}
 </style></head><body><div class="c">
-<svg class="mm" viewBox="0 0 12 13" width="72" height="78" shape-rendering="crispEdges">${mascot()}</svg>
-<h1>麦田</h1><p>验证码会发到你的飞书群</p>
+<svg class="mm" viewBox="0 0 11 8" width="66" height="48" shape-rendering="crispEdges">${mascot()}</svg>
+<h1>星垠</h1><p>验证码会发到你的飞书群</p>
 <button id="send">发送验证码</button>
 <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······">
-<button id="go" disabled>进入麦田</button>
+<button id="go" disabled>进入星垠</button>
 <div class="msg" id="msg"></div>
 </div><script>
 const $=id=>document.getElementById(id), msg=(t,ok)=>{$('msg').textContent=t;$('msg').className='msg'+(ok?' ok':'')};
@@ -88,7 +88,8 @@ $('go').onclick=async()=>{ $('go').disabled=true;
 </script></body></html>`;
 
 function mascot() {
-  const P = { B: '#F2B21B', D: '#C98B0B', L: '#5DBB46', S: '#3E8E2F', K: '#2A2622' };
-  const rows = ['....L..LL...', '..LLL.LLLL..', '.LLL..L.LL..', '.....SS.....', '...BBBBBB...', '..BBBBBBBB..', '.BBKBBBBKBB.', '.BBKBBBBKBB.', '.BBBBBBBBBB.', '.BBBBBBBBBB.', '..DDDDDDDD..', '...D....D...', '...D....D...'];
+  // 像素外星人（星垠 logo 同款渐变：黄 → 橙 → 粉 → 品红 → 紫）
+  const P = { Y: '#F9EE64', O: '#F7BC72', P: '#F48A8A', M: '#F06EC0', V: '#A855F7', D: '#7C3AED' };
+  const rows = ['..Y.....Y..', '...O...O...', '..OOOOOOO..', '.PP.PPP.PP.', 'MMMMMMMMMMM', 'M.MMMMMMM.M', 'V.V.....V.V', '...DD.DD...'];
   return rows.map((r, y) => [...r].map((c, x) => P[c] ? `<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${P[c]}"/>` : '').join('')).join('');
 }

@@ -11,11 +11,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NOW = Date.parse('2026-11-17T04:00:00Z');
 const waitFor = async predicate => { for (let i = 0; i < 250; i++) { if (predicate()) return; await new Promise(r => setTimeout(r, 10)); } throw new Error('child did not reach browser boundary'); };
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-sales-lock-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-sales-lock-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.cpSync(path.join(root, 'src'), path.join(dir, 'src'), { recursive: true }); fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
   fs.writeFileSync(path.join(dir, 'config.json'), JSON.stringify({ rootPath: dir, site: { name: '小鹅通', provider: 'xiaoe', shopName: '测试店铺', refundQuery: {page_id:'pi_example',condition_data:{dimension:[{field_id:'test_date'}],metric:[{customizeName:'退款金额',field_id:'test_amount'}],filters:[{field_id:'test_date',filter_operation:'between'}]}},  base: 'https://admin.xiaoe-tech.com', adminPath: '/merchant' } }));
-  const env = { ...process.env, MAITIAN_CONFIG: path.join(dir, 'config.json'), MAITIAN_DB: path.join(dir, 'hub.db'), NODE_NO_WARNINGS: '1', TEST_NOW: String(NOW) };
+  const env = { ...process.env, ALIENDIA_CONFIG: path.join(dir, 'config.json'), ALIENDIA_DB: path.join(dir, 'hub.db'), NODE_NO_WARNINGS: '1', TEST_NOW: String(NOW) };
   fs.writeFileSync(path.join(dir, 'src/driver.mjs'), `
     import fs from 'node:fs';
     export const withTab=async(url,run)=>{fs.appendFileSync('browser-calls',process.pid+'\\n');if(process.env.TEST_WAIT)while(!fs.existsSync('release'))await new Promise(r=>setTimeout(r,10));if(process.env.TEST_RELOAD){const{refreshSite}=await import('./site.mjs');refreshSite()}return run(1)};
@@ -36,7 +36,7 @@ function fixture(t) {
   t.after(() => { for (const p of children) if (p.exitCode === null) p.kill(); });
   return { dir, env,
     calls: () => fs.existsSync(path.join(dir, 'browser-calls')) ? fs.readFileSync(path.join(dir, 'browser-calls'), 'utf8').trim().split('\n').filter(Boolean) : [],
-    db: () => new DatabaseSync(env.MAITIAN_DB),
+    db: () => new DatabaseSync(env.ALIENDIA_DB),
     run: (extra = {}) => {
       const child=spawn(process.execPath,['run.mjs'],{cwd:dir,env:{...env,TEST_CENTS:'12345',...extra}});children.push(child);let out='',err='';child.stdout.on('data',d=>out+=d);child.stderr.on('data',d=>err+=d);
       return new Promise(resolve=>child.on('close',code=>resolve({code,out,err})));

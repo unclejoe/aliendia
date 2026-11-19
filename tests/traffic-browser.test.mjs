@@ -5,12 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 
 test('traffic Chrome profiles keep local tabs/sessions separate and preserve the default publishing browser', async (t) => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'maitian-shim-test-'));
-  const cfg = path.join(dir, 'cfg.json'), previous = process.env.MAITIAN_CONFIG;
-  process.env.MAITIAN_CONFIG = cfg;
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'aliendia-shim-test-'));
+  const cfg = path.join(dir, 'cfg.json'), previous = process.env.ALIENDIA_CONFIG;
+  process.env.ALIENDIA_CONFIG = cfg;
   await writeFile(cfg, JSON.stringify({ chromePort: 9333, chromeProfile: path.join(dir, 'default') }));
   t.after(async () => {
-    if (previous === undefined) delete process.env.MAITIAN_CONFIG; else process.env.MAITIAN_CONFIG = previous;
+    if (previous === undefined) delete process.env.ALIENDIA_CONFIG; else process.env.ALIENDIA_CONFIG = previous;
     await rm(dir, { recursive:true, force:true });
   });
 

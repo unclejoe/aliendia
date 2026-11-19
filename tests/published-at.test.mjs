@@ -8,10 +8,10 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 test('旧库补列可重复启动，后续状态更新不丢失平台时间', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-time-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-time-'));
   try {
     const code = `import { DatabaseSync } from 'node:sqlite';
-const old = new DatabaseSync(process.env.MAITIAN_DB);
+const old = new DatabaseSync(process.env.ALIENDIA_DB);
 old.exec('CREATE TABLE tasks (episode_id TEXT, platform TEXT, state TEXT, detail TEXT, url TEXT, tab_id INTEGER, updated_at TEXT, PRIMARY KEY (episode_id, platform))'); old.close();
 const a = await import('./src/db.mjs');
 a.setTask('sample', 'channels', 'published', '', { publishedAt: '2026-11-20 09:05:00', publishedTitle: '短标题' });
@@ -19,7 +19,7 @@ a.setTask('sample', 'channels', 'published', '再次同步');
 const row = a.getTask('sample', 'channels');
 if (row.published_at !== '2026-11-20 09:05:00' || row.published_title !== '短标题') throw Error('lost metadata');
 a.db.close(); const b = await import('./src/db.mjs?reload'); b.db.close();`;
-    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: root, env: { ...process.env, MAITIAN_DB: path.join(dir, 'hub.db') }, encoding: 'utf8' });
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: root, env: { ...process.env, ALIENDIA_DB: path.join(dir, 'hub.db') }, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

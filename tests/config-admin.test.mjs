@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-cfg-'));
-process.env.MAITIAN_CONFIG = path.join(dir, 'config.json');
-const seed = { name: '麦田', feishuWebhook: 'https://old', web: { port: 8787, key: 'k' }, board: { url: 'B' }, rootPath: '/tmp/x' };
-fs.writeFileSync(process.env.MAITIAN_CONFIG, JSON.stringify(seed, null, 2));
+process.env.ALIENDIA_CONFIG = path.join(dir, 'config.json');
+const seed = { name: '星垠', feishuWebhook: 'https://old', web: { port: 8787, key: 'k' }, board: { url: 'B' }, rootPath: '/tmp/x' };
+fs.writeFileSync(process.env.ALIENDIA_CONFIG, JSON.stringify(seed, null, 2));
 
 const { config } = await import('../src/feishu.mjs');
 const mod = await import('../src/config-admin.mjs');
@@ -44,8 +44,8 @@ test('知识站启用时必须有站点地址', () => {
 });
 
 test('saveConfig 备份并可回滚', () => {
-  const before = fs.readFileSync(process.env.MAITIAN_CONFIG, 'utf8');
+  const before = fs.readFileSync(process.env.ALIENDIA_CONFIG, 'utf8');
   mod.saveConfig(config);
-  assert.ok(fs.existsSync(process.env.MAITIAN_CONFIG + '.bak'));
-  assert.notEqual(fs.readFileSync(process.env.MAITIAN_CONFIG, 'utf8'), before);
+  assert.ok(fs.existsSync(process.env.ALIENDIA_CONFIG + '.bak'));
+  assert.notEqual(fs.readFileSync(process.env.ALIENDIA_CONFIG, 'utf8'), before);
 });

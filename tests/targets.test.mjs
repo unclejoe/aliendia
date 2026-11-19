@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { accountsOf, configuredPlatforms, getTarget, getTargets, matchesTarget, settingsView } from '../src/targets.mjs';
 
-const legacy = { chromePort: 9333, chromeProfile: '/tmp/maitian-profile' };
+const legacy = { chromePort: 9333, chromeProfile: '/tmp/aliendia-profile' };
 const main = { id: 'default', name: '主号', uid: '100' };
 const second = { id: 'second', name: '副号', uid: '200' };
 const cfg = { ...legacy, bilibiliAccounts: [main, second] };
@@ -29,7 +29,7 @@ test('account browsers have distinct stable resources independent of list order'
   assert.equal(a[0].id, 'bilibili');
   assert.equal(a[1].id, 'bilibili@second');
   assert.notEqual(a[0].chromePort, a[1].chromePort);
-  assert.equal(a[1].chromeProfile, '/tmp/maitian-profile-accounts/second');
+  assert.equal(a[1].chromeProfile, '/tmp/aliendia-profile-accounts/second');
   assert.deepEqual(a[1], b.find(t => t.id === 'bilibili@second'));
   assert.equal(matchesTarget(a[1].id, ['bilibili']), true);
   assert.equal(matchesTarget(a[0].id, ['bilibili@second']), false);
@@ -43,7 +43,7 @@ test('disabled secondary account stays separate from the legacy platform switch'
 });
 
 test('shared profiles, duplicate ports and invalid account identifiers are rejected', () => {
-  for (const extra of [{ chromePort: 9333 }, { chromeProfile: '/tmp/maitian-profile/../maitian-profile' }, { id: '../escape' }, { uid: '100' }]) {
+  for (const extra of [{ chromePort: 9333 }, { chromeProfile: '/tmp/aliendia-profile/../aliendia-profile' }, { id: '../escape' }, { uid: '100' }]) {
     assert.throws(() => accountsOf({ ...cfg, bilibiliAccounts: [main, { ...second, ...extra }] }), /端口|目录|账号|UID/);
   }
 });

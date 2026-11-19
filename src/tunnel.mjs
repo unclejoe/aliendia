@@ -1,4 +1,4 @@
-// 麦田公网隧道 → 拿到 https 地址 → 存 data/tunnel.json（飞书卡片里的「打开麦田」用它）+ 地址变了推飞书。
+// 星垠公网隧道 → 拿到 https 地址 → 存 data/tunnel.json（飞书卡片里的「打开星垠」用它）+ 地址变了推飞书。
 // 落盘和飞书都只放公开地址，不带 web.key。远程打开要靠 Cloudflare Access 或飞书验证码。
 // 两种模式：
 //  - 固定域名（推荐）：config.tunnel = { name, hostname }，先 `cloudflared tunnel login`、`cloudflared tunnel create <name>`、

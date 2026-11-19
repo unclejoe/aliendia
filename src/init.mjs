@@ -4,7 +4,6 @@ import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'
 import { execFileSync, spawnSync } from 'node:child_process';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
-import { learnUrl, GROUP_URL } from './learn.mjs';
 const STORE_URL = 'https://chromewebstore.google.com/detail/eaaipbilkhibicihiollecmbpneikpnj';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,13 +30,13 @@ const home = (p) => p.replace(/^~(?=\/|$)/, os.homedir());
 
 const WIN = process.platform === 'win32';
 // 保留管道安装的答题顺序，登录自启通过交互确认或单独运行脚本启用。
-const askWindowsAutostart = () => WIN && tty && yes('启用 Windows 登录自启，并现在启动麦田？', false);
+const askWindowsAutostart = () => WIN && tty && yes('启用 Windows 登录自启，并现在启动星垠？', false);
 function installWindowsAutostart() {
   const { status, error, signal } = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
     '-File', path.join(ROOT, 'scripts', 'install-windows-autostart.ps1'), '-StartNow', '-NodePath', process.execPath], { stdio: 'inherit' });
   if (status === 0) return true;
   bad(`Windows 登录自启注册失败：${error?.message || `PowerShell 退出状态 ${status ?? signal}`}`);
-  tip('可继续手动启动麦田，或按 README 的 Windows 安装说明重试。');
+  tip('可继续手动启动星垠，或按 README 的 Windows 安装说明重试。');
   return false;
 }
 // 用系统默认浏览器打开大屏。macOS 用 open；Windows 用 cmd /c start "" <url>。
@@ -60,17 +59,19 @@ function openBoard(url) {
   const r = spawnSync(spec.file, spec.args, spec.opts);
   return !r.error && r.status === 0;
 }
-console.log('\n麦田 · 安装向导\n');
+console.log('\n星垠 · 安装向导\n');
 console.log('一、检查环境');
 const [maj, min] = process.versions.node.split('.').map(Number);
-if (maj > 22 || (maj === 22 && min >= 5)) ok(`Node.js ${process.versions.node}`); else { bad(`Node.js ${process.versions.node}，需要 22.5 以上（用到内置 node:sqlite）`); tip(`卡住了看这里：${GROUP_URL}`); process.exit(1); }
+if (maj > 22 || (maj === 22 && min >= 5)) ok(`Node.js ${process.versions.node}`); else { bad(`Node.js ${process.versions.node}，需要 22.5 以上（用到内置 node:sqlite）`); tip('卡住了来这提问题：https://github.com/your-account/aliendia/issues'); process.exit(1); }
 if (!WIN && process.platform !== 'darwin') tip('目前只在 macOS 和 Windows 上实测过；其他系统需要自己改开机自启和 NAS 挂载部分');
 // Windows 上 Chrome 可能装在 Program Files、Program Files (x86) 或用户目录（只给自己装时）
 const chrome = (WIN
   ? [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA].filter(Boolean).map(d => path.join(d, 'Google', 'Chrome', 'Application', 'chrome.exe'))
-  : ['/Applications/Google Chrome.app', path.join(os.homedir(), 'Applications/Google Chrome.app')]).find(fs.existsSync);
+  : process.platform === 'linux'
+    ? ['/usr/bin/google-chrome-stable', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']
+    : ['/Applications/Google Chrome.app', path.join(os.homedir(), 'Applications/Google Chrome.app')]).find(fs.existsSync)
 chrome ? ok('Google Chrome') : bad('没找到 Google Chrome，请先安装');
-let cf = false; try { execFileSync('which', ['cloudflared'], { stdio: 'pipe' }); cf = true; ok('cloudflared（可选，远程访问用）'); } catch { tip('没装 cloudflared：想在手机上远程看麦田，之后 brew install cloudflared'); }
+let cf = false; try { execFileSync('which', ['cloudflared'], { stdio: 'pipe' }); cf = true; ok('cloudflared（可选，远程访问用）'); } catch { tip('没装 cloudflared：想在手机上远程看星垠，之后 brew install cloudflared'); }
 
 if (fs.existsSync(CFG) && !(await yes('\n已经有 config.json，要重新生成吗？（旧的会备份成 config.json.bak）', false))) {
   console.log('\n保留现有配置。');
@@ -82,9 +83,9 @@ if (fs.existsSync(CFG) && !(await yes('\n已经有 config.json，要重新生成
 console.log('\n二、几个问题（不知道的直接回车，之后可以改 config.json）');
 const ex = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.example.json'), 'utf8'));
 const cfg = { ...ex };
-// 麦田发布助手默认用 Chrome 应用商店版：装进麦田的专用 Chrome，Chrome 自动更新，最后一步「打开专用 Chrome 去登录」时会一起打开商店页
-cfg.plugin = 'store'; delete cfg.pluginDir;
-tip(`1. 麦田发布助手（Chrome 插件）从应用商店装：${STORE_URL}（最后一步会在麦田的专用 Chrome 里打开，点「添加至 Chrome」）`);
+// 星垠发布助手默认用 Chrome 应用商店版：装进星垠的专用 Chrome，Chrome 自动更新，最后一步「打开专用 Chrome 去登录」时会一起打开商店页
+cfg.plugin = 'local'; cfg.pluginDir = 'extension';
+tip('1. 星垠发布助手（Chrome 插件）已自带在本仓库 extension/ 目录，专用 Chrome 启动时自动加载，无需安装');
 cfg.rootPath = home(await ask('2. 发布工程放在哪个文件夹？（每期一个子目录，里面有成片、封面、publish.json；NAS 或本地都行）', path.join(os.homedir(), 'Movies/发布工程')));
 fs.mkdirSync(cfg.rootPath, { recursive: true });
 const nas = await ask('3. 如果发布工程在 NAS 上，填 SMB 地址，掉线时自动重挂（比如 smb://用户名@192.168.1.10/共享名；不用就回车）');
@@ -93,7 +94,7 @@ const hook = await ask('4. 飞书群机器人的 Webhook 地址（通知卡片�
 if (hook) cfg.feishuWebhook = hook; else delete cfg.feishuWebhook;
 const xh = await ask('5. 你的 X 用户名（不带 @，用来采粉丝；不用就回车）');
 if (xh) cfg.xHandle = xh.replace(/^@/, ''); else delete cfg.xHandle;
-cfg.web = { port: +(await ask('6. 麦田网页用哪个端口？', '8787')), key: crypto.randomBytes(12).toString('base64url') };
+cfg.web = { port: +(await ask('6. 星垠网页用哪个端口？', '8787')), key: crypto.randomBytes(12).toString('base64url') };
 if (await yes('7. 有自己的网站（课程站/会员站）要看转化吗？', false)) {
   cfg.site = { name: await ask('   站点叫什么？', '知识站'), base: await ask('   站点地址', 'https://example.com'), adminPath: await ask('   管理后台路径', '/admin'),
     coursesApi: await ask('   课程列表接口', '/api/courses?admin=1'), dashboardApi: await ask('   数据汇总接口', '/api/admin/dashboard'), coursePath: '/series/{seriesId}?courseId={id}' };
@@ -111,12 +112,12 @@ if (process.platform === 'darwin' && await yes('装成开机自启的守护进�
   spawnSync(path.join(ROOT, 'scripts/install-launchd.sh'), cf && await yes('顺带装远程访问隧道（cloudflared）？', false) ? ['--tunnel'] : [], { stdio: 'inherit' });
 }
 const enableWindowsAutostart = await askWindowsAutostart();
-if (chrome && await yes('现在打开专用 Chrome：先从应用商店添加麦田发布助手，再登录各平台？（每个平台扫码或登录一次）')) {
+if (chrome && await yes('现在打开专用 Chrome：先从应用商店添加星垠发布助手，再登录各平台？（每个平台扫码或登录一次）')) {
   spawnSync(process.execPath, [path.join(ROOT, 'src/hub.mjs'), 'login'], { stdio: 'inherit' });
 }
 const windowsStart = enableWindowsAutostart && installWindowsAutostart()
   ? '登录自启已启用，本次启动结果见上方'
-  : '双击安装目录里的 4-start.bat 启动麦田（窗口别关）';
+  : '双击安装目录里的 4-start.bat 启动星垠（窗口别关）';
 const boardUrl = `http://127.0.0.1:${cfg.web.port}/?key=${cfg.web.key}`;
 if (openBoard(boardUrl)) console.log('\n已用默认浏览器打开大屏。');
 console.log(`
@@ -125,11 +126,10 @@ console.log(`
     口令只出现在本机这次向导里。守护进程日志、隧道文件和飞书通知都不带口令。网页默认只监听本机；要给局域网用，把 web.host 改成 0.0.0.0。远程请走隧道，并打开 Cloudflare Access 或飞书验证码。
   · 登录完各平台后跑一次体检，只查登录了的平台更快：node src/hub.mjs doctor --only bilibili,xhs${WIN ? `\n  · Windows：${windowsStart}，双击 2-login.bat 可重新打开专用 Chrome 登录` : ''}
   · 只看数据（L1）：已经发过的期用 node src/hub.mjs adopt <工程目录> 登记
-  · 分发（L2）：按 skills/maitian-publish 准备发布工程，node src/hub.mjs plan <工程目录>，到点前 node src/hub.mjs run <工程目录>
+  · 分发（L2）：按 skills/aliendia-publish 准备发布工程，node src/hub.mjs plan <工程目录>，到点前 node src/hub.mjs run <工程目录>
   · 想先看看效果：node src/demo.mjs（假数据，不碰你的配置）
 
 卡住了：
-  · 交流群和各平台踩坑：${GROUP_URL}
-  · 作者的完整安装和使用视频（知识站，免费注册）：${learnUrl('maitian-install')}
+卡住了：https://github.com/your-account/aliendia/issues
 `);
 rl.close();

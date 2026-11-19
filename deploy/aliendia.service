@@ -1,0 +1,28 @@
+[Unit]
+Description=aliendia (星垠) hub daemon container
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=-/usr/bin/podman rm -f aliendia-w
+# 端口只绑宿主机回环：外部访问走 SSH 隧道 / 反向代理（见 docs/deploy-debian13-podman.md §5）
+ExecStart=/usr/bin/podman run --rm --name aliendia-w \
+    -p 127.0.0.1:8787:8787 \
+    -p 127.0.0.1:6080:6080 \
+    --shm-size=1g \
+    -e TZ=Asia/Shanghai \
+    -e ALIENDIA_CHROME_NOSANDBOX=1 \
+    -e ALIENDIA_CHROME_PROXY=${ALIENDIA_CHROME_PROXY} \
+    -v aliendia_data:/app/data \
+    -v aliendia_chrome:/app/chrome-profile \
+    -v /srv/publish:/app/发布工程 \
+    -v /opt/aliendia/config.json:/app/config.json \
+    localhost/aliendia:latest
+ExecStop=/usr/bin/podman stop -t 30 aliendia-w
+TimeoutStartSec=300
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

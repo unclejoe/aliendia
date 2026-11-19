@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // 干净克隆没有 config.json，也没装发布助手：测试自己造一份最小配置和插件目录，
 // 知乎/快手的校验规则与发布助手 lib/bundle.js 一致（标题 ≤50、正文 ≤2000、话题 ≤10）。
-const cfgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-zhihu-cfg-'));
+const cfgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-zhihu-cfg-'));
 const pluginDir = path.join(cfgDir, 'plugin');
 fs.mkdirSync(path.join(pluginDir, 'lib'), { recursive: true });
 fs.writeFileSync(path.join(pluginDir, 'lib', 'publish.js'), '');
@@ -60,13 +60,13 @@ function md(zhihuBody, extra = '') {
 }
 
 function run(text, covers) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-zhihu-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-zhihu-'));
   fs.writeFileSync(path.join(dir, '发布素材.md'), text);
   fs.writeFileSync(path.join(dir, '成片.mp4'), '');
   fs.mkdirSync(path.join(dir, '封面'));
   for (const name of covers) fs.writeFileSync(path.join(dir, '封面', name), '');
   const r = spawnSync(process.execPath, [path.join(ROOT, 'src/make-publish.mjs'), path.join(dir, '发布素材.md'), dir], {
-    env: { ...process.env, MAITIAN_CONFIG: cfgPath },
+    env: { ...process.env, ALIENDIA_CONFIG: cfgPath },
     encoding: 'utf8',
   });
   const pj = JSON.parse(fs.readFileSync(path.join(dir, 'publish.json'), 'utf8'));
@@ -83,7 +83,7 @@ test('知乎：标题、正文、话题和封面优先级', () => {
   assert.equal(ok.pj.platforms.zhihu.body, body);
   assert.deepEqual(ok.pj.platforms.zhihu.topics, Array.from({ length: 10 }, (_, i) => `话题${i + 1}`));
   assert.deepEqual(ok.pj.platforms.zhihu.covers, ['16x9', '4x3', '3x4']);
-  assert.deepEqual(ok.pj.platforms.kuaishou.covers, ['4x3', '3x4']);
+  assert.deepEqual(ok.pj.platforms.kuaishou.covers, ['3x4']);   // 上游 a9542b4：快手封面默认只要 3:4（原断言未同步更新，此处对齐实现）
   assert.equal(ok.pj.platforms.kuaishou.title, '快手标题');
 
   const noWide = run(md(`${body}\n#一个话题`), ['cover-4x3.png', 'cover-3x4.png']);

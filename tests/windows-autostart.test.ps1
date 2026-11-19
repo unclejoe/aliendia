@@ -69,7 +69,7 @@ function Get-MockTcpListener($port) {
   $mock.readyAfter -gt 0 -and $mock.probes -ge $mock.readyAfter
 }
 
-$fixture = Join-Path ([IO.Path]::GetTempPath()) ('maitian autostart ' + [guid]::NewGuid())
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('aliendia autostart ' + [guid]::NewGuid())
 try {
   $fixtureScripts = Join-Path $fixture 'scripts'
   [void][IO.Directory]::CreateDirectory($fixtureScripts)
@@ -95,7 +95,7 @@ try {
   Assert ($mock.tasks.Count -eq 0) 'Invalid input registered a task'
 
   & $installer -NodePath $fakeNode
-  $taskName = "MaitianDaemon-$($mock.sid)"
+  $taskName = "AliendiaDaemon-$($mock.sid)"
   $task = $mock.tasks[$taskName]
   Assert ($task.Action.directory -eq $fixture -and $task.Action.execute -eq $fakeNode) 'Incorrect task executable or working directory'
   Assert ($task.Action.argument -eq '--import ./scripts/windows/daemon-log.mjs src/hub.mjs daemon') 'The task should run Node directly and preload the daemon log'

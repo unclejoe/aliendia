@@ -13,7 +13,7 @@ const video = (i, views = i) => ({
 const page = (rows, count, pn = 1) => ({ code: 0, message: '0', data: { arc_audits: rows, page: { pn, ps: 50, count } } });
 
 async function browser(t, respond) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-bilibili-account-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-bilibili-account-'));
   const key = dir, calls = [], waits = [], opened = [];
   t.after(() => { fs.rmSync(dir, { recursive: true, force: true }); delete globalThis[key]; });
   fs.copyFileSync(source, path.join(dir, 'account-bilibili.mjs'));

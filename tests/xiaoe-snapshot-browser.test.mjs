@@ -22,7 +22,7 @@ const history = () => ({ code: 0, data: Object.fromEntries(Array.from({ length: 
 const rawOrder = (i = 0) => ({ order_id: 'o_sample_'+i, actual_fee: 169900, order_state: 4, pay_state: 1, create_at: '2026-11-17 00:10:20', pay_state_time: '2026-11-17 00:10:29', order_state_time: '2026-11-17 00:10:29', goods_list: [{ goods_name: '示例课程甲', aftersale_show_state: 0, hidden_goods_value: '不应返回的商品字段' }], consignee_phone: '13800000000', consignee_name: '私人收件人', address: '私人地址', user_id: 'private-user', nick_name: '私人昵称' });
 
 async function browser(t, { fail, shopName = site.shopName, list = [rawOrder()], refundBody } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-xiaoe-snapshot-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-xiaoe-snapshot-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (const file of ['xiaoe.mjs','xiaoe-live.mjs']) fs.copyFileSync(path.join(root, 'src', file), path.join(dir, file));
   fs.writeFileSync(path.join(dir, 'driver.mjs'), `

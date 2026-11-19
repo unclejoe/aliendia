@@ -7,10 +7,10 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 test('archive notes are authenticated, validated, revisioned and never update publish data', async t => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'maitian-archive-test-'));
-  process.env.MAITIAN_CONFIG = path.join(dir, 'config.json');
-  process.env.MAITIAN_DB = path.join(dir, 'test.db');
-  await writeFile(process.env.MAITIAN_CONFIG, JSON.stringify({ rootPath: dir, web: { port: 0, key: 'archive-test' } }));
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'aliendia-archive-test-'));
+  process.env.ALIENDIA_CONFIG = path.join(dir, 'config.json');
+  process.env.ALIENDIA_DB = path.join(dir, 'test.db');
+  await writeFile(process.env.ALIENDIA_CONFIG, JSON.stringify({ rootPath: dir, web: { port: 0, key: 'archive-test' } }));
   const file = path.join(dir, 'publish.json');
   const project = { id: 'ep', series: '旧系列', episode: 2, platforms: { youtube: { title: '原稿', description: '正文', tags: ['趋势'] } } };
   await writeFile(file, JSON.stringify(project));
@@ -25,7 +25,7 @@ test('archive notes are authenticated, validated, revisioned and never update pu
   t.after(async () => { await new Promise(resolve => server.close(resolve)); db.close(); await rm(dir, { recursive: true, force: true }); });
   await once(server, 'listening');
   const host = `http://127.0.0.1:${server.address().port}`;
-  const endpoint = host + '/api/archive-notes?id=ep', headers = { cookie: 'mt_key=archive-test' };
+  const endpoint = host + '/api/archive-notes?id=ep', headers = { cookie: 'aliendia_key=archive-test' };
   const read = (id = 'ep') => fetch(host + '/api/archive-notes?id=' + id, { headers });
   const post = (data, extra = {}, raw = false) => fetch(endpoint, { method: 'POST',
     headers: { ...headers, 'content-type': 'application/json', ...extra }, body: raw ? data : JSON.stringify(data) });
@@ -42,7 +42,7 @@ test('archive notes are authenticated, validated, revisioned and never update pu
   assert.ok(!JSON.stringify(initial).includes(dir));
   let data = { revision: initial.revision, changes: { series: '新系列', episode: null, notes: '审核完成',
     platforms: { youtube: { title: '本地稿' } } } };
-  assert.equal((await post(data, { origin: 'https://not-maitian.example' })).status, 403);
+  assert.equal((await post(data, { origin: 'https://not-aliendia.example' })).status, 403);
   assert.equal((await post(data, { 'sec-fetch-site': 'same-site' })).status, 403);
   assert.equal((await post(data, { 'content-type': 'text/plain' })).status, 415);
   assert.equal((await post('{bad', {}, true)).status, 400);

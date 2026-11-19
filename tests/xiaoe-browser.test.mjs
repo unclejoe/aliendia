@@ -14,7 +14,7 @@ const payload = () => ({ code: 0, data: Object.fromEntries(Array.from({ length: 
 })) });
 
 async function browser(t, { names = [], href = site.admin, metadata = { code: 0, data: { shop_name: '示例店铺' } }, metadataResponse = {}, response = {}, body = payload() } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-xiaoe-browser-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-xiaoe-browser-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.copyFileSync(path.join(root, 'src/xiaoe.mjs'), path.join(dir, 'xiaoe.mjs'));
   fs.writeFileSync(path.join(dir, 'driver.mjs'), `

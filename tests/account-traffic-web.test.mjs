@@ -7,10 +7,10 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 test('account traffic API is isolated, authenticated, and does not accept browser arguments', async t => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'maitian-traffic-web-'));
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'aliendia-traffic-web-'));
   const configFile = path.join(dir,'config.json'), dbFile = path.join(dir,'test.db');
-  process.env.MAITIAN_CONFIG = configFile;
-  process.env.MAITIAN_DB = dbFile;
+  process.env.ALIENDIA_CONFIG = configFile;
+  process.env.ALIENDIA_DB = dbFile;
   const cfg = { rootPath: dir, web: { port:0, key:'test-traffic-key' }, disabled:['douyin','xhs'],
     bilibiliAccounts:[{ id:'second', name:'副号', uid:'42' }] };
   await writeFile(configFile, JSON.stringify(cfg));
@@ -26,7 +26,7 @@ test('account traffic API is isolated, authenticated, and does not accept browse
   });
   await once(srv,'listening');
   const endpoint = `http://127.0.0.1:${srv.address().port}/api/account-traffic`;
-  const headers = { cookie:'mt_key=test-traffic-key' };
+  const headers = { cookie:'aliendia_key=test-traffic-key' };
   const row = { id:'BV1', title:'<a>', url:'https://www.bilibili.com/video/BV1', views:0, likes:0 };
   saveAccountVideos(db,'bilibili@second',[row]);
   saveAccountVideos(db,'douyin',[row]);

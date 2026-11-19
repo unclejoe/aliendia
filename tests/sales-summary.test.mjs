@@ -60,7 +60,7 @@ test('zero sales are complete and invalid numeric fields remain unknown', async 
 
 test('overview serves bounded local sales and hides disabled site data', () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'maitian-sales-api-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aliendia-sales-api-'));
   const cfg = path.join(dir, 'config.json');
   fs.writeFileSync(cfg, JSON.stringify({ rootPath: dir, site: { provider: 'xiaoe', name: '小鹅通', shopName: '示例店铺', base: 'https://admin.xiaoe-tech.com' }, web: { port: 0, key: '' } }));
   try {
@@ -82,7 +82,7 @@ test('overview serves bounded local sales and hides disabled site data', () => {
         await fetch(url+'/api/integrations/site',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:false})});
         v=await(await fetch(url+'/api/overview')).json();assert.equal(v.siteOn,false);assert.deepEqual(v.site.days,[]);assert.equal(v.site.sales,undefined);
       }finally{await new Promise(r=>server.close(r));db.close()}
-    `], { cwd: root, env: { ...process.env, MAITIAN_CONFIG: cfg, MAITIAN_DB: path.join(dir, 'hub.db'), NODE_NO_WARNINGS: '1' }, encoding: 'utf8', timeout: 10000 });
+    `], { cwd: root, env: { ...process.env, ALIENDIA_CONFIG: cfg, ALIENDIA_DB: path.join(dir, 'hub.db'), NODE_NO_WARNINGS: '1' }, encoding: 'utf8', timeout: 10000 });
     assert.equal(result.status, 0, result.stderr + result.stdout);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

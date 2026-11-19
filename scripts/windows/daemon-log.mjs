@@ -17,13 +17,13 @@ function writeLog(text) {
     if (warned) return;
     warned = true;
     // 直接写 stderr，避免再次进入日志钩子。计划任务也可能没有可用的 stderr。
-    try { fs.writeSync(2, `麦田运行日志写入失败 ${error.message}\n`); }
+    try { fs.writeSync(2, `星垠运行日志写入失败 ${error.message}\n`); }
     catch { /* 日志故障不影响守护进程。 */ }
   }
 }
 
 const lifecycle = (message) => writeLog(`[${new Date().toISOString()}] ${message}\n`);
-lifecycle('启动麦田守护进程');
+lifecycle('启动星垠守护进程');
 
 // 同步追加，保留 process.exit() 前的输出。原有输出流及其回调照常工作。
 for (const stream of [process.stdout, process.stderr]) {
@@ -36,4 +36,4 @@ for (const stream of [process.stdout, process.stderr]) {
 
 // 记录模块加载等未捕获的错误，保留 Node 默认的失败退出行为。
 process.on('uncaughtExceptionMonitor', (error) => writeLog(`${error?.stack || error}\n`));
-process.on('exit', (code) => lifecycle(`麦田守护进程退出（状态 ${code}）`));
+process.on('exit', (code) => lifecycle(`星垠守护进程退出（状态 ${code}）`));

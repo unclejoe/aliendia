@@ -1,4 +1,4 @@
-// 本机私有扩展：把公众号（wechat）接进麦田采集层。核心 src/metrics.mjs 不改。
+// 本机私有扩展：把公众号（wechat）接进星垠采集层。核心 src/metrics.mjs 不改。
 // 原理：collectors 是普通对象，import 拿到的是同一引用，这里运行时追加一个采集器。
 // 数据源：发表记录接口 /cgi-bin/appmsgpublish（在登录会话中动态读取 CSRF token，不保存凭证）
 //         read_num 阅读 / like_num 点赞 / old_like_num 在看 / comment_num 评论

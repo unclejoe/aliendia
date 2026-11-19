@@ -28,7 +28,7 @@ export async function publishTunnelAddress(base, { named, gated, readPrev, write
   write({ url, base: url, at: now(), mode: named ? 'named' : 'quick' });
   if (prev !== url) {
     const tail = gated ? '' : '\n链接不含口令。远程访问请打开 Cloudflare Access 或飞书验证码；口令只留在本机 config.json。';
-    await notify(`🌐 麦田远程地址${named ? '（固定，不会再变）' : ''}：${url}${tail}`);
+    await notify(`🌐 星垠远程地址${named ? '（固定，不会再变）' : ''}：${url}${tail}`);
   }
   return url;
 }
