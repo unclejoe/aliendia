@@ -8,9 +8,15 @@ BASE=/opt/aliendia
 SRC="$BASE/src"
 cd "$SRC"
 
-TAG="localhost/aliendia:$(date +%Y%m%d-%H%M)"
-echo "[deploy] 构建镜像 $TAG ..."
-podman build -q -t "$TAG" -t localhost/aliendia:latest -f deploy/Containerfile .
+if [ "${1:-}" = "--from-tar" ] && [ -n "${2:-}" ]; then
+    # 镜像 tar 模式（限速服务器用：镜像已在别处构建好传进来，跳过在线构建）
+    echo "[deploy] 从 ${2} 导入镜像 ..."
+    podman load -i "$2"
+else
+    TAG="localhost/aliendia:$(date +%Y%m%d-%H%M)"
+    echo "[deploy] 构建镜像 $TAG ..."
+    podman build -q -t "$TAG" -t localhost/aliendia:latest -f deploy/Containerfile .
+fi
 
 podman volume create aliendia_data >/dev/null 2>&1 || true
 podman volume create aliendia_chrome >/dev/null 2>&1 || true
