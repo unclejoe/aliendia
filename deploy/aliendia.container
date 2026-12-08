@@ -1,0 +1,26 @@
+[Unit]
+Description=aliendia (星垠) hub daemon container
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+ContainerName=aliendia-w
+Image=localhost/aliendia:latest
+# 端口只绑宿主机回环：外部访问走反向代理 / SSH 隧道
+PublishPort=127.0.0.1:8787:8787
+PublishPort=127.0.0.1:6080:6080
+Environment=TZ=Asia/Shanghai
+Environment=ALIENDIA_CHROME_NOSANDBOX=1
+#Environment=ALIENDIA_CHROME_PROXY=http://代理:7890
+Volume=aliendia_data.volume:/app/data
+Volume=aliendia_chrome.volume:/app/chrome-profile
+Volume=/srv/publish:/app/发布工程:Z
+Volume=/opt/aliendia/config.json:/app/config.json:Z
+PodmanArgs=--shm-size=1g
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target
