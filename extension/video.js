@@ -37,7 +37,7 @@ function renderProjects() {
     const li = el('li');
     if (current && current.project.dir === pr.dir) li.classList.add('active');
     const n = el('div', 'n', pr.data ? pr.data.name : pr.dir);
-    if (pr.draft) n.append(el('span', 'tag', '待写文案'));
+    if (pr.draft) n.append(el('span', 'tag', '缺 publish.json'));
     li.append(n, el('div', 'p', pr.error || (pr.draft ? `${pr.dir} · ${pr.video}` : pr.dir)));
     li.onclick = () => selectProject(pr);
     $('projects').appendChild(li);

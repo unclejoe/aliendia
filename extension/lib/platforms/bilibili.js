@@ -109,7 +109,7 @@ export default {
     const got = await evaluate(T, TAGS);
     ctx.log(`标签：${got.join('、')}`);
     if (skipped.length) ctx.note(`B 站拒收、已跳过的标签：${skipped.join('、')}`);
-    // 分区：固定「人工智能」（实测），publish.json 可用 p.category 覆盖
+    // 分区：固定「人工智能」（2026-11-13 ），publish.json 可用 p.category 覆盖
     const cat = p.category || '人工智能';
     const CUR = `(document.querySelector('.video-human-type .select-item-cont')?.innerText||'').trim()`;
     if (await evaluate(T, CUR) !== cat) {

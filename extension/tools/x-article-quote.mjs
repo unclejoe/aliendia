@@ -25,7 +25,7 @@ try { notify = (await import(join(HUB, 'src/feishu.mjs'))).notify; } catch {}
 async function waitFor(T, expr, ms, step = 1000) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await evaluate(T, expr)) return true; } catch {} await sleep(step); } return false; }
 // 真实鼠标点击（X 不一定认 JS 的 el.click()，2026-11-14 第 4 期长文 Publish 就是这样没发出去）
 async function realClick(T, expr) { await clearOverlay(T, expr); const r = await rectOf(T, expr); if (!r) return false; await clickAt(T, r.x, r.y); return true; }
-// 别的插件（如 XHunt）会在 <html> 下挂一个透明的全屏层，挡住真实点击（实测遇到过：视频帖没点上）：
+// 别的插件（如 XHunt）会在 <html> 下挂一个透明的全屏层，挡住真实点击（2026-11-16 星垠开源期视频帖没点上）：
 // 按钮中心点命中的不是按钮本身时，把挡在上面的 html 顶层元素临时隐藏
 async function clearOverlay(T, expr) {
   return evaluate(T, `(()=>{const b=(${expr}); if(!b) return 0; const r=b.getBoundingClientRect(); let n=0;
