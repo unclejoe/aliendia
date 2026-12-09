@@ -44,7 +44,7 @@ if [ ! -f "$BASE/config.json" ]; then
   "keepAlive": ["channels"],
   "keepAliveMinutes": 60,
   "sampleHours": 6,
-  "web": { "port": 8787, "key": "$KEY" }
+  "web": { "port": 8787, "host": "0.0.0.0", "key": "$KEY" }   // 容器里要绑 0.0.0.0，端口映射才够得着（新版默认只听 127.0.0.1）
 }
 EOF
     echo "[deploy] 已生成 $BASE/config.json（网页口令：$KEY）"
